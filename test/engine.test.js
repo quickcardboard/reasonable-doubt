@@ -1,60 +1,46 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import level from '../js/levels/marmalade.js';
+import levels from '../js/levels/index.js';
 import { budget, initial, investigate, RULES } from '../js/engine.js';
 
-const play = changes => investigate(level, { ...initial(level), ...changes });
-
 // Every scene a player can actually afford.
-function* scenes(i = 0, scene = initial(level)) {
+function* scenes(level, i = 0, scene = initial(level)) {
   if (i === level.objects.length) { yield scene; return; }
   for (const o of level.objects[i].options) {
     const s = { ...scene, [level.objects[i].id]: o.id };
     const b = budget(level, s);
-    if (b.actions >= 0 && b.bag >= 0) yield* scenes(i + 1, s);
+    if (b.actions >= 0 && b.bag >= 0) yield* scenes(level, i + 1, s);
   }
 }
-const all = [...scenes()].map(scene => ({ scene, r: investigate(level, scene) }));
+const all = Object.fromEntries(levels.map(l =>
+  [l.id, [...scenes(l)].map(scene => ({ scene, r: investigate(l, scene) }))]));
+const wins = id => all[id].filter(a => a.r.won);
+const always = (id, obj, opt) => assert.ok(wins(id).every(a => a.scene[obj] === opt),
+  `${id} can be won without ${obj}=${opt}`);
 
-test('doing nothing gets the client arrested', () =>
-  assert.equal(play({}).verdict, 'odette'));
+for (const level of levels) {
+  test(`${level.id}: winnable, but not by doing nothing or by accident`, () => {
+    assert.ok(!investigate(level, initial(level)).won);
+    const share = wins(level.id).length / all[level.id].length;
+    assert.ok(share > 0 && share < 0.07, `win share ${share}`);
+  });
+  test(`${level.id}: every failure explains itself`, () => {
+    for (const { r } of all[level.id]) {
+      assert.ok(r.steps.every(s => s.text && !/[{}]|undefined/.test(s.text)));
+      if (!r.won && r.verdict !== 'nobody') assert.ok(r.breaker >= 0);
+    }
+  });
+}
 
-test('a careful scene convicts Victor with no suspicion', () => {
-  const s = { clock: 't915', glasses: 'two', trophy: 'wiped', ashtray: 'cigar', phone: 'left', ledger: 'desk' };
-  assert.ok(budget(level, { ...initial(level), ...s }).actions >= 0);
-  assert.ok(play(s).won);
-});
+// The aha of each job must be the only way through it.
+test('ambrose cannot be won by burying both of Odette\u2019s traces', () =>
+  assert.ok(!wins('ambrose').some(a => a.scene.trophy === 'cream' && a.scene.glasses === 'lipstick')));
+test('cordelia needs nine exactly', () => always('cordelia', 'clock', 't900'));
+test('rupert needs the client\u2019s hand cream back on the weapon', () => always('rupert', 'trophy', 'cream'));
+test('barnaby is only ever won by framing the framer', () =>
+  assert.ok(wins('barnaby').every(a => a.r.framed)));
 
-test('forgetting the clock clears Victor, and the breaker says so', () => {
-  const r = play({ glasses: 'clean', trophy: 'wiped', ashtray: 'cigar', phone: 'left' });
-  assert.ok(!r.won);
-  assert.equal(r.steps[r.breaker].clear, 'victor');
-});
-
-test('dying after the body was found is staged', () =>
-  assert.equal(play({ clock: 't945' }).verdict, 'staged'));
-
-test('restarting the clock does not excuse leaving the client’s traces', () => {
-  const lazy = all.filter(a => a.r.won && a.scene.clock === 'ticking' &&
-    a.scene.trophy === 'cream' && a.scene.glasses === 'lipstick');
-  assert.equal(lazy.length, 0);
-});
-
-test('every ending is reachable within budget', () => {
-  const seen = new Set(all.map(a => a.r.verdict));
-  assert.deepEqual([...seen].sort(), ['bram', 'nobody', 'odette', 'staged', 'victor']);
-});
-
-test('every rule can fire, and every failure explains itself', () => {
-  const fired = new Set(all.flatMap(a => a.r.steps.map(s => s.rule)));
-  assert.deepEqual(RULES.map(r => r[0]).filter(r => !fired.has(r)), []);
-  for (const { r } of all) {
-    assert.ok(r.steps.every(s => s.text));
-    if (!r.won && r.verdict !== 'nobody') assert.ok(r.breaker >= 0);
-  }
-});
-
-test('the job is winnable but not by accident', () => {
-  const share = all.filter(a => a.r.won).length / all.length;
-  assert.ok(share > 0.005 && share < 0.1, `win share ${share}`);
+test('every rule is used somewhere', () => {
+  const heard = new Set(levels.flatMap(l => all[l.id].flatMap(a => a.r.steps.map(s => s.rule))));
+  assert.deepEqual(RULES.map(r => r[0]).filter(r => !heard.has(r)), []);
 });

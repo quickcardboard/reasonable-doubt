@@ -1,14 +1,25 @@
-import level from './levels/marmalade.js';
+import levels from './levels/index.js';
 import { budget, clock, initial, investigate, RULES } from './engine.js';
-import { backdrop, objects, pin, portrait, victim } from './art.js';
+import { backdrop, crumb, idle, objects, pin, portrait, tear, victim } from './art.js';
 
 const $ = id => document.getElementById(id);
 const cardX = i => 9 + i * 117;
+const part = id => id === level.target ? 'Target' : id === level.client ? 'Client' : 'Bystander';
 const suspect = id => level.suspects.find(s => s.id === id);
-let state = { mode: 'brief', scene: initial(level), view: null, step: 0 };
+let level = levels[0];
+let state = { mode: 'brief', job: 0, scene: initial(level), view: null, step: 0 };
 let result = null, timer = 0;
+// What this player has solved, and which of Crumb's rules they have heard.
+let saved = { done: [], heard: [] };
+try { saved = { ...saved, ...JSON.parse(localStorage.getItem('reasonable-doubt')) }; } catch {}
+const remember = (list, id) => {
+  if (saved[list].includes(id)) return;
+  saved[list].push(id);
+  try { localStorage.setItem('reasonable-doubt', JSON.stringify(saved)); } catch {}
+};
 
 const actions = {
+  job: n => { level = levels[+n]; set({ mode: 'brief', job: +n, scene: initial(level), view: null, step: 0 }); },
   start: () => set({ mode: 'stage', view: null }),
   brief: () => set({ mode: 'brief' }),
   rules: () => set({ view: 'rules' }),
@@ -43,72 +54,76 @@ function drawRoom() {
   const thing = id => {
     const { hit: [x, y, w, h], draw } = objects[id];
     const o = level.objects.find(o => o.id === id);
-    const cls = state.view === 'o:' + id && live ? 'sel' : now?.at.includes(id) ? 'look' : '';
-    return `<g class="obj ${cls}" data-do="look ${id}" ${live ? 'tabindex="0" role="button"' : ''} aria-label="${o.name}">${draw(state.scene[id])}
-      <rect class="hit" x="${x}" y="${y}" width="${w}" height="${h}" rx="6"/>
-      ${live && state.scene[id] !== o.options[0].id ? `<circle class="dot" cx="${x + w - 4}" cy="${y + 5}" r="5"/>` : ''}</g>`;
+    // Things that are not part of this job are furniture.
+    if (!o) return idle[id] ? `<g class="idle">${draw(idle[id])}</g>` : '';
+    const touched = state.scene[id] !== o.options[0].id;
+    const cls = (touched ? 'touched ' : '') + (state.view === 'o:' + id && live ? 'sel' : now?.at.includes(id) ? 'look' : '');
+    return `<g class="obj ${cls}" data-do="look ${id}" ${live ? 'tabindex="0" role="button"' : ''} aria-label="${o.name}${touched ? ', changed' : ''}">${draw(state.scene[id])}
+      <rect class="hit" x="${x}" y="${y}" width="${w}" height="${h}" rx="6"/></g>`;
   };
   const strings = steps.flatMap(s => s.at.flatMap(a => (s.clear ? [s.clear] : s.to).map(t => {
-    const [x, y] = pin(a, state.scene[a]), tx = cardX(level.suspects.findIndex(p => p.id === t)) + 96;
-    return `<path class="string ${s === now ? '' : 'old'}" d="M${x} ${y}Q${(x + tx) / 2 + 12} ${(y + 14) / 2 + 26} ${tx} 14"/>`;
+    const [x, y] = pin(a, state.scene[a]), tx = cardX(level.suspects.findIndex(p => p.id === t)) + 54;
+    return `<path class="string ${s === now ? '' : 'old'}" d="M${x} ${y}Q${(x + tx) / 2 + 12} ${(y + 93) / 2 + 16} ${tx} 93"/>`;
   }))).join('');
-  $('room').innerHTML = backdrop +
+  $('live').innerHTML =
     level.suspects.map((s, i) => {
       const n = steps.at(-1)?.points[s.id] || 0;
       return `<g class="obj ${state.view === 's:' + s.id && live ? 'sel' : ''}" data-do="who ${s.id}" ${live ? 'tabindex="0" role="button"' : ''} aria-label="${s.full}, ${s.role}">
-        ${portrait(s, cardX(i), cleared.includes(s.id))}
-        <rect x="${cardX(i) + 8}" y="75" width="92" height="6" fill="#0002"/><rect x="${cardX(i) + 8}" y="75" width="${Math.min(1, n / 9) * 92}" height="6" fill="#e8303a"/>
-        <rect class="hit" x="${cardX(i)}" y="9" width="108" height="78"/></g>`;
+        ${portrait(s, cardX(i), part(s.id), cleared.includes(s.id))}
+        <rect x="${cardX(i)}" y="90" width="108" height="6" fill="#071f22"/><rect x="${cardX(i)}" y="90" width="${Math.min(1, n / 9) * 108}" height="6" fill="#ff5340"/>
+        <rect class="hit" x="${cardX(i)}" y="8" width="108" height="88"/></g>`;
     }).join('') +
-    ['rug'].map(thing).join('') + victim +
-    level.objects.filter(o => o.id !== 'rug').map(o => thing(o.id)).join('') +
-    `<g pointer-events="none">${strings}</g>`;
+    ['rug'].map(thing).join('') + victim(level.victim) +
+    Object.keys(objects).filter(id => id !== 'rug').map(thing).join('') +
+    tear + `<g pointer-events="none">${strings}</g>`;
 }
 
 const meter = n => `<span class="meter" role="img" aria-label="Looks staged: ${n} of ${level.stagedLimit}">Looks staged ${
   Array.from({ length: level.stagedLimit }, (_, i) => `<i class="${i < n ? 'on' : ''}"></i>`).join('')}</span>`;
 
-const endings = {
-  victor: r => [r.staged ? 'Victor is arrested' : 'A flawless frame-up',
-    `Inspector Crumb leads Victor away. Odette pays ${money(r)} and asks if you do weddings. ${suspect('victor').note}`],
-  odette: () => ['Your client is arrested', same()
+function ending() {
+  const v = result.verdict;
+  if (result.won) return [result.framed ? 'A frame-up, framed' : result.staged ? `${suspect(v).name} is arrested` : 'A flawless frame-up', level.win.replace('{fee}', money(result))];
+  if (v === level.client) return ['Your client is arrested', same()
     ? 'You changed nothing and charged for it. Odette is led away, still humming.'
-    : 'Every thread leads back to Odette. A blunder, or a conscience? Either way, there is no fee.'],
-  bram: () => ['The gardener is arrested', 'Bram goes quietly, having already prepared a statement about hedges. Wrong man. No fee.'],
-  nobody: () => ['Nobody is arrested', `Not enough to go on. Crumb needs a strong case against one person, well ahead of everyone else (${level.proof} points, and ${level.lead} clear of the next suspect). The marmalade is blamed.`],
-  staged: () => ['“This room is a play.”', 'Crumb applauds slowly, then has the doors locked. She would like to meet the director.'],
-};
+    : 'Every thread leads back to Odette. A blunder, or a conscience? Either way, there is no fee.'];
+  if (v === 'nobody') return ['Nobody is arrested', `Not enough to go on. Crumb wants a strong case against one person, well ahead of anyone else. ${level.victim} is ruled a marmalade accident.`];
+  if (v === 'staged') return ['“This room is a play.”', 'Crumb applauds slowly, then has the doors locked. She would like to meet the director.'];
+  return [`${suspect(v).name} is arrested`, 'A lovely, convincing frame-up of entirely the wrong person. No fee.'];
+}
 const same = () => level.objects.every(o => state.scene[o.id] === o.options[0].id);
-const money = r => '£' + (level.fee - r.staged * 1000).toLocaleString('en-GB');
+const money = r => '£' + (level.fee - (r.framed ? 0 : r.staged * 1000)).toLocaleString('en-GB');
 
 function panel() {
   if (state.mode === 'brief') return `<h2>${level.title}</h2>${level.brief.map(p => `<p>${p}</p>`).join('')}
-    ${button('start', 'Enter the study', 'go')}`;
+    <div class="row">${button('start', 'Enter the study', 'go')}<nav aria-label="Jobs">${levels.map((l, i) =>
+      button('job ' + i, i + 1, saved.done.includes(l.id) ? 'done' : '', `aria-label="Job ${i + 1}: ${l.title}${saved.done.includes(l.id) ? ', solved' : ''}" ${i === state.job ? 'aria-current="true"' : ''}`)).join('')}</nav></div>`;
 
   if (state.mode === 'probe') {
     const s = result.steps[state.step];
     return `<div class="top"><strong>Inspector Crumb</strong>${meter(s.staged)}</div>
-      <p class="say">“${s.text}”</p>
+      <div class="speech">${crumb}<p class="say">“${s.text}”</p></div>
       <div class="row">${button('next', state.step < result.steps.length - 1 ? 'Next' : 'Hear the verdict', 'go')}${button('skip', 'Skip', 'x')}</div>`;
   }
 
   if (state.mode === 'verdict') {
-    const [title, text] = endings[result.verdict](result);
+    const [title, text] = ending();
     return `<div class="top"><h2>${title}</h2></div><p>${text}</p>${meter(result.staged)}
       ${result.breaker >= 0 ? `<ul class="log"><li class="broke">Where it went wrong: “${result.steps[result.breaker].text}”</li></ul>` : ''}
-      <div class="row">${button('rework', result.won ? 'Try another way' : 'Fix the scene', 'go')}${button('reset', 'Start over')}</div>
+      <div class="row">${result.won && levels[state.job + 1] ? button('job ' + (state.job + 1), 'Next job', 'go') : ''}${button('rework', result.won ? 'Try another way' : 'Fix the scene', result.won ? '' : 'go')}${result.won ? '' : button('reset', 'Start over')}</div>
       <details><summary>Crumb’s full reasoning</summary><ol>${result.steps.map(s =>
         `<li>${s.text}${s.stage ? ` <strong>Staged +${s.stage}</strong>` : ''}</li>`).join('')}</ol></details>`;
   }
 
   const close = button('back', 'Close', 'x');
   if (state.view === 'rules') return `<div class="top"><h2>How Crumb thinks</h2>${close}</div>
-    <ul>${RULES.map(r => `<li>${r[1]}</li>`).join('')}</ul>`;
+    ${saved.heard.length ? `<p>${saved.heard.length} of ${RULES.length} habits noticed so far.</p><ul>${RULES.filter(r => saved.heard.includes(r[0])).map(r => `<li>${r[1]}</li>`).join('')}</ul>`
+      : '<p>You know nothing about her methods yet. Call the police and listen.</p>'}`;
 
   const [kind, id] = (state.view || '').split(':');
   if (kind === 's') {
     const s = suspect(id);
-    return `<div class="top"><h2>${s.full}</h2>${close}</div><strong>${s.role}. ${s.tag}.</strong>
+    return `<div class="top"><h2>${s.full}</h2>${close}</div><strong>${s.role}. ${part(s.id)}.</strong>
       <ul>${s.facts.map(f => `<li>${f}</li>`).join('')}</ul><p>${s.note}</p>`;
   }
   if (kind === 'o') {
@@ -121,8 +136,8 @@ function panel() {
       return button(`pick ${id} ${p.id}`, `<span>${p.label}</span><small>${why}</small>`, '', `aria-pressed="${on}" ${!on && (b.actions < 0 || b.bag < 0) ? 'disabled' : ''}`);
     }).join('')}</div>`;
   }
-  return `<h2>Frame Victor Lamb</h2>
-    <p>Tap anything in the room to tamper with it, and the suspects for their files. The body was found at ${clock(level.foundAt)}. You can undo anything until you call the police.</p>
+  return `<h2>Frame ${suspect(level.target).full}</h2>
+    <p>Tap anything cream${level.objects.some(o => o.id === 'rug') ? ', or the rug,' : ''} to tamper with it. Tap the suspects for their files. The body was found at ${clock(level.foundAt)}. You can undo anything until you call the police.</p>
     <div class="row">${button('police', 'Call the police', 'go')}${button('rules', 'How Crumb thinks')}</div>
     <div class="row">${button('brief', 'Read the brief', 'x')}${same() ? '' : button('reset', 'Reset the room', 'x')}</div>`;
 }
@@ -131,7 +146,12 @@ function render() {
   clearTimeout(timer);
   if (state.mode === 'probe' || state.mode === 'verdict') result = investigate(level, state.scene);
   const b = budget(level, state.scene);
-  $('stats').innerHTML = state.mode === 'stage' ? `<span>${b.actions} actions</span><span>${b.bag} bag slots</span>` : '';
+  $('stats').innerHTML = state.mode === 'stage' ? `<span>${b.actions} action${b.actions === 1 ? '' : 's'}</span>${level.bag ? `<span>Bag: ${b.bag} free</span>` : ''}` : '';
+  if (state.mode === 'probe') remember('heard', result.steps[state.step].rule);
+  if (state.mode === 'verdict') {
+    result.steps.forEach(s => remember('heard', s.rule));
+    if (result.won) remember('done', level.id);
+  }
   drawRoom();
   $('panel').innerHTML = panel();
   // The detective keeps talking on their own; Next only hurries them along.
@@ -152,8 +172,10 @@ document.addEventListener('keydown', e => {
   }
 });
 
+$('room').innerHTML = `<g>${backdrop}</g><g id="live"></g>`;
+
 // Survive a live reload of the hosted page; does nothing elsewhere.
 const hot = window.claude?.hot;
 hot?.snapshot?.(() => state);
-const boot = data => { if (data?.scene) state = { ...state, ...data }; render(); };
+const boot = data => { if (data?.scene && levels[data.job]) { state = { ...state, ...data }; level = levels[state.job]; } render(); };
 hot?.ready ? hot.ready(boot) : boot(hot?.data);

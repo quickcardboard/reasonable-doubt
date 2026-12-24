@@ -14,6 +14,8 @@ export const RULES = [
   ['moved', 'A gap in the dust, or a clock rewound: somebody has been tidying.'],
   ['clash', 'Two clues that cannot both be true mean somebody is telling a story.'],
   ['perfect', 'Real murderers do not sign their work. Too much proof is suspicious.'],
+  ['last', 'If everyone else is cleared, whoever is left looks very guilty.'],
+  ['framer', 'If a staged room points too neatly at one person, somebody else staged it. Any clue to a second suspect gives them away.'],
 ];
 
 export const clock = m => `${Math.floor(m / 60)}:${String(m % 60).padStart(2, '0')}`;
@@ -42,13 +44,13 @@ export function investigate(level, scene) {
   // Every change to the case goes through here, so every change is shown.
   function say(rule, text, { at = [], add = {}, stage = 0, clear = null } = {}) {
     for (const [id, n] of Object.entries(add)) {
-      points[id] = Math.max(0, points[id] + n);
+      points[id] += n;
       if (n > 0) pointing[id].push(...at);
     }
     staged += stage;
     if (clear) cleared.add(clear);
     steps.push({ rule, text, at, to: Object.keys(add).filter(id => add[id] > 0),
-      stage, clear, points: { ...points }, staged, cleared: [...cleared] });
+      stage, clear, points: Object.fromEntries(Object.entries(points).map(([k, n]) => [k, Math.max(0, n)])), staged, cleared: [...cleared] });
   }
 
   // First pass: look at each thing in the room.
@@ -72,7 +74,7 @@ export function investigate(level, scene) {
   // Second pass: do the clues agree with each other?
   const timed = clues.find(c => c.time);
   if (!timed) {
-    say('time', level.lines.noTime, { at: ['clock'] });
+    if (clues.some(c => c.at === 'clock')) say('time', level.lines.noTime, { at: ['clock'] });
   } else if (timed.time > level.foundAt) {
     say('late', level.lines.late, { at: [timed.at], stage: 4 });
   } else {
@@ -82,6 +84,10 @@ export function investigate(level, scene) {
         say('alibi', s.alibi.say, { at: [timed.at], clear: s.id });
     }
   }
+  const left = suspects.filter(s => !cleared.has(s.id));
+  if (left.length === 1)
+    say('last', `Everyone else is accounted for. That leaves ${left[0].name}.`,
+      { at: [timed.at], add: { [left[0].id]: 3 } });
   for (const c of clues) {
     if (c.trace && cleared.has(c.trace))
       say('clash', `${by(c.trace).name} was elsewhere at ${clock(timed.time)}. So who left ${c.noun}?`,
@@ -98,11 +104,14 @@ export function investigate(level, scene) {
     say('clash', level.lines.wipedSigned, { at: [wiped.at, signed.at], stage: 2 });
   if (names.length > 1)
     say('perfect', level.lines.twoNames, { at: names.map(c => c.at), stage: 2 });
+  let patsy = null;
   for (const s of suspects) {
     const at = [...new Set(pointing[s.id])];
-    if (!cleared.has(s.id) && at.length > 3)
+    if (!cleared.has(s.id) && at.length > 3) {
+      patsy = s;
       say('perfect', `${at.length} separate clues, all pointing at ${s.name}. ${level.lines.perfect}`,
         { at, stage: at.length - 3 });
+    }
   }
 
   // Verdict.
@@ -110,11 +119,24 @@ export function investigate(level, scene) {
     .sort((a, b) => points[b.id] - points[a.id]);
   const [top, next] = rank;
   let verdict = 'nobody';
-  if (staged >= level.stagedLimit) verdict = 'staged';
+  let framed = false;
+  if (staged >= level.stagedLimit) {
+    verdict = 'staged';
+    // A staged room needs a stager. If it is a blatant frame-up of one suspect
+    // and exactly one other left a clue behind, Crumb arrests that one.
+    const others = suspects.filter(s => patsy && s !== patsy && !cleared.has(s.id) && pointing[s.id].length);
+    if (others.length === 1) {
+      const [o] = others;
+      framed = true;
+      verdict = o.id;
+      say('framer', `Somebody badly wants me to arrest ${patsy.name}. Somebody who was careless enough to leave a trace. Hello, ${o.name}.`,
+        { at: [...new Set(pointing[o.id])], add: { [o.id]: 3 } });
+    }
+  }
   else if (top && points[top.id] >= level.proof &&
     (!next || points[top.id] - points[next.id] >= level.lead)) verdict = top.id;
 
-  return { steps, verdict, points, staged, cleared: [...cleared],
+  return { steps, verdict, framed, points, staged, cleared: [...cleared],
     won: verdict === level.target, breaker: breaker(level, steps, verdict) };
 }
 
@@ -122,6 +144,8 @@ export function investigate(level, scene) {
 function breaker(level, steps, verdict) {
   if (verdict === level.target) return -1;
   const worst = f => steps.reduce((b, s, i) => f(s) > (b < 0 ? 0 : f(steps[b])) ? i : b, -1);
+  const framer = steps.findIndex(s => s.rule === 'framer');
+  if (framer >= 0) return framer;
   if (verdict === 'staged') return worst(s => s.stage);
   const cleared = steps.findIndex(s => s.clear === level.target);
   if (cleared >= 0) return cleared;

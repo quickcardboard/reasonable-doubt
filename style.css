@@ -1,47 +1,53 @@
-:root{color-scheme:dark;--wall:#5b2348;--deep:#2c0f26;--paper:#fff0d4;--ink:#2c0f26;--orange:#ff8a1f;--mint:#8ed6c2;--red:#e8303a}
+:root{color-scheme:dark;--deep:#071f22;--paper:#fff1d8;--ink:#071f22;--orange:#ff9a1f;--red:#ff5340}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%;margin:0}
-body{background:var(--deep);color:var(--paper);font:16px/1.4 "Nunito Sans",system-ui,sans-serif;overflow-x:clip}
+body{background:var(--deep);color:var(--paper);font:16px/1.4 Jost,system-ui,sans-serif;overflow-x:clip}
 main{min-height:100%;max-width:520px;margin:auto;display:flex;flex-direction:column}
 header{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:8px 16px;min-height:52px}
-h1,h2{font-family:"Londrina Solid",Impact,sans-serif;font-weight:900;line-height:1.05;margin:0}
-h1{font-size:26px}h2{font-size:28px}
+h1,h2{font-family:Limelight,Georgia,serif;font-weight:400;line-height:1.05;margin:0}
+h1{font-size:clamp(16px,4.7vw,21px)}h2{font-size:26px}
+h1,#stats{white-space:nowrap}
 #stats{display:flex;gap:14px;font-weight:800;font-size:14px;text-align:right}
 #room{display:block;width:100%;height:auto;flex:none;touch-action:manipulation;user-select:none;-webkit-user-select:none}
 #panel{flex:1;background:var(--paper);color:var(--ink);padding:14px 16px calc(16px + env(safe-area-inset-bottom,0px));min-height:236px}
 #panel p{margin:6px 0 10px}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .row>button{flex:1}
+nav{display:flex;gap:6px}nav button{width:44px;padding:0;border-radius:50%}
+nav [aria-current]{background:var(--ink);color:var(--paper)}nav .done{border-color:var(--orange);border-width:4px}
 .top{display:flex;justify-content:space-between;align-items:center;gap:8px}
-button{font:800 15px/1.2 "Nunito Sans",system-ui,sans-serif;min-height:46px;padding:8px 14px;border:2px solid var(--ink);border-radius:6px;background:transparent;color:var(--ink);cursor:pointer}
+button{font:800 15px/1.2 Jost,system-ui,sans-serif;min-height:46px;padding:8px 14px;border:2px solid var(--ink);border-radius:12px 3px 10px 4px/4px 11px 3px 12px;background:transparent;color:var(--ink);cursor:pointer}
 button.go{background:var(--orange)}
 button.x{border:0;text-decoration:underline;padding:8px 4px;flex:none}
 button:disabled{opacity:.45;cursor:default}
-button:focus-visible,[role=button]:focus-visible{outline:3px solid var(--mint);outline-offset:2px}
+button:focus-visible,[role=button]:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
 .opts{display:grid;gap:8px;margin-top:8px}
 .opts button{display:flex;justify-content:space-between;gap:12px;text-align:left;align-items:center}
 .opts button[aria-pressed=true]{background:var(--ink);color:var(--paper);opacity:1}
 .opts small{font-size:13px;flex:none}
 ul,ol{margin:8px 0;padding-left:20px}li{margin:5px 0}
 .log{list-style:none;padding:0}
-.log li{padding:8px 10px;border-radius:6px}
-.log .broke{background:var(--red);color:#fff;font-weight:700}
+.log li{padding:8px 10px;border-radius:0}
+.log .broke{background:var(--red);color:var(--ink);font-weight:700}
 .meter{display:flex;gap:4px;align-items:center;font-weight:800;font-size:14px}
-.meter i{width:22px;height:12px;border:2px solid var(--ink);border-radius:3px}
+.meter i{width:14px;height:14px;border:2px solid var(--ink);border-radius:50%}
 .meter i.on{background:var(--red)}
 .meter+.row{margin-top:12px}summary{padding:12px 0;cursor:pointer}
+.speech{display:flex;gap:12px;margin:8px 0 12px}.crumb{width:76px;height:84px;flex:none}#panel .say{margin:0}
 .say{font-size:18px;font-weight:700;min-height:76px}
 /* room */
-.sh *{fill:#0006!important;stroke:none}
-.obj{cursor:pointer}
+.obj{cursor:pointer;color:var(--paper)}
+.idle{color:#3f8a80}
+.obj.touched{color:var(--orange)}
 .obj .hit{fill:transparent}
-.obj.sel .hit,.obj.look .hit{stroke:var(--mint);stroke-width:3;stroke-dasharray:6 4}
-.obj.look .hit{stroke:var(--red);stroke-dasharray:none}
-.dot{fill:var(--mint);stroke:var(--ink);stroke-width:1.5}
-.name{font:900 15px "Londrina Solid",Impact,sans-serif;fill:var(--ink)}
-.tag{font:800 10.5px "Nunito Sans",sans-serif;fill:var(--ink)}
+.obj.sel .hit{stroke:var(--orange);stroke-width:2.5;stroke-dasharray:6 4}
+.obj.look .hit{stroke:var(--red);stroke-width:3}
+.name{font:400 13.5px Limelight,Georgia,serif;fill:var(--paper)}
+.stamp{font:400 16px Limelight,Georgia,serif;fill:var(--ink)}
+.tag{font:500 12px Jost,sans-serif;fill:var(--paper)}
+.ink{font:700 13px Jost,sans-serif;fill:var(--ink)}
 .string{fill:none;stroke:var(--red);stroke-width:2.5;stroke-linecap:round;stroke-dasharray:500;animation:draw .7s ease-out both}
 .string.old{animation:none;opacity:.55}
 @keyframes draw{from{stroke-dashoffset:500}to{stroke-dashoffset:0}}
 @media(prefers-reduced-motion:reduce){.string{animation:none}}
-@media(min-width:860px){main{max-width:1000px;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);grid-template-rows:auto 1fr;align-content:start}header{grid-column:1/-1}#panel{border-radius:0 8px 8px 0}}
+@media(min-width:860px){main{max-width:1000px;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);grid-template-rows:auto 1fr;align-content:start}header{grid-column:1/-1}#panel{border-radius:0}}
