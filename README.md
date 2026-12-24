@@ -3,7 +3,7 @@
 A dark comedy puzzle game for phones, played backwards: you are paid to stage a
 crime scene and frame someone, then you watch a detective reason through it.
 
-This is a one-room prototype with four short jobs. It exists to answer one question: is watching the
+This is a prototype with one setting, a study, and four short jobs in it. It exists to answer one question: is watching the
 detective work through your scene tense and funny?
 
 ## Play
@@ -15,7 +15,9 @@ detective work through your scene tense and funny?
 
 - `js/engine.js`: the detective. Pure rules, no randomness. Every change to the
   case is a spoken step, so a player can always see why they failed.
-- `js/levels/index.js`: the jobs, in order. Each one turns on a single realisation,
+- `js/levels/index.js`: the settings and their jobs. A setting is one room and cast,
+  reused. Jobs never depend on each other, and the rules that decide a job are
+  shown on its own screen. Each job turns on a single realisation,
   written down as its `aha`. If a new job has no new `aha`, it is not a new job.
 - `js/levels/pell.js`: the cast and every clue the study can hold.
 - `js/art.js`: the room, drawn as a linoprint. Teal is the room, cream is

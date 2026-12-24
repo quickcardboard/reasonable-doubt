@@ -3,17 +3,25 @@
 export const suspects = [
   { id: 'victor', name: 'Victor', full: 'Victor Lamb', role: 'Business partner', hand: 'left', welcome: true,
     alibi: { from: 0, to: 540, say: 'Victor was judging a jam contest until nine. He made a child cry. He is cleared.' },
-    facts: ['Left-handed', 'Smokes cigars', 'Owes the Pells a fortune', 'Judging a jam contest until 9:00'],
+    facts: ['Left-handed', 'Smokes cigars', 'Owes the Pells a fortune', 'Judging a jam contest up to and including 9:00'],
     note: 'He borrowed the money to save a donkey sanctuary. You did not need to know that.' },
   { id: 'odette', name: 'Odette', full: 'Odette Pell', role: 'Niece', hand: 'right', welcome: true,
     alibi: { from: 540, to: 1440, say: 'Odette was at the opera from nine. Four hundred people asked her to stop humming. She is cleared.' },
-    facts: ['Right-handed', 'Plum lipstick', 'Orange blossom hand cream', 'At the opera from 9:00'],
-    note: 'Inherits everything, one Pell at a time.' },
+    facts: ['Right-handed', 'Plum lipstick', 'Orange blossom hand cream', 'At the opera from 9:00 onwards'],
+    note: 'Stands to inherit everything.' },
   { id: 'bram', name: 'Bram', full: 'Bram Thistle', role: 'Gardener', hand: 'right', welcome: false,
     alibi: { from: 570, to: 1440, say: 'Bram was in the pub by half past nine. He is cleared.' },
-    facts: ['Right-handed', 'Muddy boots', 'Never once invited indoors', 'At the pub from 9:30'],
+    facts: ['Right-handed', 'Muddy boots', 'Never once invited indoors', 'At the pub from 9:30 onwards'],
     note: 'A Pell once called his hedges “adequate”. He has not forgotten.' },
 ];
+
+// Shown beside the options, so nobody has to remember a suspect's file.
+const facts = {
+  clock: 'Alibis: Victor up to and including 9:00. Odette from 9:00 onwards. Bram from 9:30 onwards. The body was found at 9:30.',
+  phone: 'Victor is left-handed. Odette and Bram are right-handed.',
+  window: 'Victor and Odette are always welcome here. Bram never is.',
+  glasses: 'Victor and Odette are always welcome here. Bram never is.',
+};
 
 const debts = 'The ledger is open at Victor’s debts. The number has its own page.';
 const stopped = t => `The clock stopped at ${t}, when it was hit by flying marmalade.`;
@@ -75,7 +83,7 @@ export function pell({ room, ...level }) {
     [k, typeof v === 'string' ? v.replaceAll('{v}', level.victim) : v]));
   return {
     client: 'odette', foundAt: 570, bag: 0, ...level, suspects, lines: fill(lines),
-    objects: Object.entries(room).map(([id, ids]) => ({ id, name: catalog[id][0],
+    objects: Object.entries(room).map(([id, ids]) => ({ id, name: catalog[id][0], fact: facts[id],
       options: ids.split(' ').map((o, i) => ({ cost: 1, ...fill(catalog[id][1][o]), id: o,
         ...(i ? {} : { cost: 0, bag: 0, label: ids.includes(' ') ? 'Leave it as it is' : 'Clenched tight. It is not coming out' }) })) })),
   };

@@ -13,10 +13,10 @@ export const RULES = [
   ['fake', 'Glass on the lawn means the window was broken from inside. Very suspicious.'],
   ['motive', 'Paperwork left open is a motive, and a diary entry is an appointment.'],
   ['moved', 'A gap in the dust, or a clock rewound: somebody has been tidying.'],
-  ['clash', 'Two clues that cannot both be true mean somebody is telling a story.'],
-  ['perfect', 'Real murderers do not sign their work. Too much proof is suspicious.'],
-  ['last', 'If everyone else is cleared, whoever is left looks very guilty.'],
-  ['framer', 'If a staged room points too neatly at one person, somebody else staged it. Any clue to a second suspect gives them away.'],
+  ['clash', 'Two clues that cannot both be true look staged. So do the belongings of somebody who was elsewhere.'],
+  ['perfect', 'Too much proof looks planted: a fourth clue against one person, or a second clue with a name on it.'],
+  ['last', 'If everyone else has an alibi, whoever is left looks very guilty, even with little evidence.'],
+  ['framer', 'If a room is blatantly staged against one person, with four clues or more, she arrests the one other suspect who left a trace.'],
 ];
 
 export const clock = m => `${Math.floor(m / 60)}:${String(m % 60).padStart(2, '0')}`;
@@ -30,6 +30,25 @@ export function budget(level, scene) {
   const picked = level.objects.map(o => option(o, scene));
   const sum = k => picked.reduce((n, p) => n + (p[k] || 0), 0);
   return { actions: level.actions - sum('cost'), bag: level.bag - sum('bag') };
+}
+
+// Every scene a player can afford in a level.
+export function* scenes(level, i = 0, scene = initial(level)) {
+  if (i === level.objects.length) { yield scene; return; }
+  const { id, options } = level.objects[i];
+  for (const o of options) {
+    const s = { ...scene, [id]: o.id };
+    const b = budget(level, s);
+    if (b.actions >= 0 && b.bag >= 0) yield* scenes(level, i + 1, s);
+  }
+}
+
+// The rules that can come up in a level, with the ones that matter most first.
+export function rulesFor(level) {
+  const used = new Set();
+  for (const s of scenes(level)) for (const step of investigate(level, s).steps) used.add(step.rule);
+  const rank = r => level.key.includes(r[0]) ? 0 : 1;
+  return RULES.filter(r => used.has(r[0])).sort((a, b) => rank(a) - rank(b));
 }
 
 export function investigate(level, scene) {

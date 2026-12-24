@@ -1,17 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import levels from '../js/levels/index.js';
-import { budget, initial, investigate, RULES } from '../js/engine.js';
+import settings from '../js/levels/index.js';
+import { initial, investigate, RULES, rulesFor, scenes } from '../js/engine.js';
 
-// Every scene a player can actually afford.
-function* scenes(level, i = 0, scene = initial(level)) {
-  if (i === level.objects.length) { yield scene; return; }
-  for (const o of level.objects[i].options) {
-    const s = { ...scene, [level.objects[i].id]: o.id };
-    const b = budget(level, s);
-    if (b.actions >= 0 && b.bag >= 0) yield* scenes(level, i + 1, s);
-  }
-}
+const levels = settings.flatMap(s => s.jobs);
 const all = Object.fromEntries(levels.map(l =>
   [l.id, [...scenes(l)].map(scene => ({ scene, r: investigate(l, scene) }))]));
 const wins = id => all[id].filter(a => a.r.won);
@@ -43,4 +35,12 @@ test('barnaby is only ever won by framing the framer', () =>
 test('every rule is used somewhere', () => {
   const heard = new Set(levels.flatMap(l => all[l.id].flatMap(a => a.r.steps.map(s => s.rule))));
   assert.deepEqual(RULES.map(r => r[0]).filter(r => !heard.has(r)), []);
+});
+
+// Jobs are self-contained: whatever decides one is on its own screen.
+for (const level of levels) test(`${level.id}: names its key rules and its weapon`, () => {
+  const usable = rulesFor(level).map(r => r[0]);
+  assert.ok(level.key.length && level.key.every(k => usable.includes(k)));
+  assert.match(level.brief.join(' '), /award/);
+  assert.match(level.brief.join(' '), /Odette/);
 });

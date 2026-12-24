@@ -1,24 +1,29 @@
-import levels from './levels/index.js';
-import { budget, clock, initial, investigate, RULES } from './engine.js';
-import { backdrop, crumb, idle, objects, pin, portrait, tear, victim } from './art.js';
+import settings from './levels/index.js';
+import { budget, initial, investigate, rulesFor } from './engine.js';
+import { backdrop, crumb, idle, mark, objects, pin, portrait, tear, victim } from './art.js';
 
 const $ = id => document.getElementById(id);
 const cardX = i => 9 + i * 117;
 const part = id => id === level.target ? 'Target' : id === level.client ? 'Client' : 'Bystander';
 const suspect = id => level.suspects.find(s => s.id === id);
+const levels = settings.flatMap(s => s.jobs);
 let level = levels[0];
-let state = { mode: 'brief', job: 0, scene: initial(level), view: null, step: 0 };
+let state = { mode: 'menu', job: 0, scene: initial(level), view: null, step: 0 };
 let result = null, timer = 0;
-// What this player has solved, and which of Crumb's rules they have heard.
-let saved = { done: [], heard: [] };
+// Which jobs this player has solved.
+let saved = { done: [] };
 try { saved = { ...saved, ...JSON.parse(localStorage.getItem('reasonable-doubt')) }; } catch {}
-const remember = (list, id) => {
-  if (saved[list].includes(id)) return;
-  saved[list].push(id);
+const solved = id => {
+  if (saved.done.includes(id)) return;
+  saved.done.push(id);
   try { localStorage.setItem('reasonable-doubt', JSON.stringify(saved)); } catch {}
 };
+const ruleList = new Map();
+const rules = () => ruleList.get(level) || ruleList.set(level, rulesFor(level)).get(level);
+const keyRules = () => rules().filter(r => level.key.includes(r[0]));
 
 const actions = {
+  menu: () => set({ mode: 'menu', view: null }),
   job: n => { level = levels[+n]; set({ mode: 'brief', job: +n, scene: initial(level), view: null, step: 0 }); },
   start: () => set({ mode: 'stage', view: null }),
   brief: () => set({ mode: 'brief' }),
@@ -59,12 +64,13 @@ function drawRoom() {
     const touched = state.scene[id] !== o.options[0].id;
     const cls = (touched ? 'touched ' : '') + (state.view === 'o:' + id && live ? 'sel' : now?.at.includes(id) ? 'look' : '');
     return `<g class="obj ${cls}" data-do="look ${id}" ${live ? 'tabindex="0" role="button"' : ''} aria-label="${o.name}${touched ? ', changed' : ''}">${draw(state.scene[id])}
-      <rect class="hit" x="${x}" y="${y}" width="${w}" height="${h}" rx="6"/></g>`;
+      <rect class="hit" x="${x}" y="${y}" width="${w}" height="${h}" rx="6"/>${live && o.options.length > 1 ? mark(id) : ''}</g>`;
   };
   const strings = steps.flatMap(s => s.at.flatMap(a => (s.clear ? [s.clear] : s.to).map(t => {
     const [x, y] = pin(a, state.scene[a]), tx = cardX(level.suspects.findIndex(p => p.id === t)) + 54;
     return `<path class="string ${s === now ? '' : 'old'}" d="M${x} ${y}Q${(x + tx) / 2 + 12} ${(y + 93) / 2 + 16} ${tx} 93"/>`;
   }))).join('');
+  $('room').setAttribute('viewBox', state.mode === 'menu' ? '0 236 360 204' : '0 0 360 440');
   $('live').innerHTML =
     level.suspects.map((s, i) => {
       const n = steps.at(-1)?.points[s.id] || 0;
@@ -95,9 +101,11 @@ const same = () => level.objects.every(o => state.scene[o.id] === o.options[0].i
 const money = r => '£' + (level.fee - (r.framed ? 0 : r.staged * 1000)).toLocaleString('en-GB');
 
 function panel() {
+  if (state.mode === 'menu') return settings.map(s => `<h2>${s.name}</h2><p>${s.blurb}</p><div class="opts">${s.jobs.map(l =>
+    button('job ' + levels.indexOf(l), `<span>${l.title}<em>${l.tease}</em></span><small>${saved.done.includes(l.id) ? 'Solved' : ''}</small>`)).join('')}</div>`).join('');
+
   if (state.mode === 'brief') return `<h2>${level.title}</h2>${level.brief.map(p => `<p>${p}</p>`).join('')}
-    <div class="row">${button('start', 'Enter the study', 'go')}<nav aria-label="Jobs">${levels.map((l, i) =>
-      button('job ' + i, i + 1, saved.done.includes(l.id) ? 'done' : '', `aria-label="Job ${i + 1}: ${l.title}${saved.done.includes(l.id) ? ', solved' : ''}" ${i === state.job ? 'aria-current="true"' : ''}`)).join('')}</nav></div>`;
+    <div class="row">${button('start', 'Enter the room', 'go')}${button('menu', 'All jobs', 'x')}</div>`;
 
   if (state.mode === 'probe') {
     const s = result.steps[state.step];
@@ -110,15 +118,14 @@ function panel() {
     const [title, text] = ending();
     return `<div class="top"><h2>${title}</h2></div><p>${text}</p>${meter(result.staged)}
       ${result.breaker >= 0 ? `<ul class="log"><li class="broke">Where it went wrong: “${result.steps[result.breaker].text}”</li></ul>` : ''}
-      <div class="row">${result.won && levels[state.job + 1] ? button('job ' + (state.job + 1), 'Next job', 'go') : ''}${button('rework', result.won ? 'Try another way' : 'Fix the scene', result.won ? '' : 'go')}${result.won ? '' : button('reset', 'Start over')}</div>
+      <div class="row">${result.won && levels[state.job + 1] ? button('job ' + (state.job + 1), 'Next job', 'go') : ''}${button('rework', result.won ? 'Try another way' : 'Fix the scene', result.won ? '' : 'go')}${result.won ? button('menu', 'All jobs', 'x') : button('reset', 'Start over')}</div>
       <details><summary>Crumb’s full reasoning</summary><ol>${result.steps.map(s =>
         `<li>${s.text}${s.stage ? ` <strong>Staged +${s.stage}</strong>` : ''}</li>`).join('')}</ol></details>`;
   }
 
   const close = button('back', 'Close', 'x');
   if (state.view === 'rules') return `<div class="top"><h2>How Crumb thinks</h2>${close}</div>
-    ${saved.heard.length ? `<p>${saved.heard.length} of ${RULES.length} habits noticed so far.</p><ul>${RULES.filter(r => saved.heard.includes(r[0])).map(r => `<li>${r[1]}</li>`).join('')}</ul>`
-      : '<p>You know nothing about her methods yet. Call the police and listen.</p>'}`;
+    <p>Everything that can matter in this job:</p><ul>${rules().map(r => `<li>${level.key.includes(r[0]) ? `<strong>${r[1]}</strong>` : r[1]}</li>`).join('')}</ul>`;
 
   const [kind, id] = (state.view || '').split(':');
   if (kind === 's') {
@@ -128,7 +135,7 @@ function panel() {
   }
   if (kind === 'o') {
     const o = level.objects.find(o => o.id === id);
-    return `<div class="top"><h2>${o.name}</h2>${close}</div><div class="opts">${o.options.map(p => {
+    return `<div class="top"><h2>${o.name}</h2>${close}</div>${o.fact ? `<p>${o.fact}</p>` : ''}<div class="opts">${o.options.map(p => {
       const b = budget(level, { ...state.scene, [id]: p.id });
       const on = state.scene[id] === p.id;
       const why = b.actions < 0 ? 'No actions left' : b.bag < 0 ? 'Bag is full'
@@ -137,9 +144,10 @@ function panel() {
     }).join('')}</div>`;
   }
   return `<h2>Frame ${suspect(level.target).full}</h2>
-    <p>Tap anything cream${level.objects.some(o => o.id === 'rug') ? ', or the rug,' : ''} to tamper with it. Tap the suspects for their files. The body was found at ${clock(level.foundAt)}. You can undo anything until you call the police.</p>
+    <p>Tap a <b class="plus">+</b> to change something, or a suspect for their file. Crumb cries foul at ${level.stagedLimit} signs of staging.</p>
     <div class="row">${button('police', 'Call the police', 'go')}${button('rules', 'How Crumb thinks')}</div>
-    <div class="row">${button('brief', 'Read the brief', 'x')}${same() ? '' : button('reset', 'Reset the room', 'x')}</div>`;
+    <p class="key">${keyRules().map(r => r[1]).join(' ')}</p>
+    <div class="row">${button('menu', 'All jobs', 'x')}${button('brief', 'Read the brief', 'x')}${same() ? '' : button('reset', 'Reset the room', 'x')}</div>`;
 }
 
 function render() {
@@ -147,11 +155,7 @@ function render() {
   if (state.mode === 'probe' || state.mode === 'verdict') result = investigate(level, state.scene);
   const b = budget(level, state.scene);
   $('stats').innerHTML = state.mode === 'stage' ? `<span>${b.actions} action${b.actions === 1 ? '' : 's'}</span>${level.bag ? `<span>Bag: ${b.bag} free</span>` : ''}` : '';
-  if (state.mode === 'probe') remember('heard', result.steps[state.step].rule);
-  if (state.mode === 'verdict') {
-    result.steps.forEach(s => remember('heard', s.rule));
-    if (result.won) remember('done', level.id);
-  }
+  if (state.mode === 'verdict' && result.won) solved(level.id);
   drawRoom();
   $('panel').innerHTML = panel();
   // The detective keeps talking on their own; Next only hurries them along.

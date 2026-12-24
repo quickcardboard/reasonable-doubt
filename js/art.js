@@ -80,11 +80,11 @@ const drawn = {
      <path d="M52 132h4v90h-4zM24 177h60v5H24z" fill="${E}"/><path d="M15 226h78v7H15z" fill="${E}"/>${shade('M15 230h78v3H15z')}` +
     (s !== 'shut' ? `<path d="M55 172l9 9 14-6-5 16 9 11-16 1-7 13-4-15-14-3 11-9z" fill="${E}"/><path d="M58 183l6 4 6-3-2 8 4 5-8 1-3 5-2-7-6-2 5-4z" fill="${K}"/>${line('M66 181l12-14M72 200l9 12M50 196l-14 10', E, 1.2)}` : '') +
     (s === 'outside' ? shards(28, 249) : s === 'inside' ? shards(28, 218) : '') },
-  clock: { hit: [118, 124, 74, 74], draw: s => `<path d="M155 126l7 5 9-1 4 8 8 4-1 9 5 8-5 8 1 9-8 4-4 8-9-1-7 5-7-5-9 1-4-8-8-4 1-9-5-8 5-8-1-9 8-4 4-8 9 1z" fill="${E}"/><circle cx="155" cy="159" r="22" fill="none" stroke="${K}" stroke-width="1.8"/>
+  clock: { hit: [118, 124, 74, 74], mark: [184, 132], draw: s => `<path d="M155 126l7 5 9-1 4 8 8 4-1 9 5 8-5 8 1 9-8 4-4 8-9-1-7 5-7-5-9 1-4-8-8-4 1-9-5-8 5-8-1-9 8-4 4-8 9 1z" fill="${E}"/><circle cx="155" cy="159" r="22" fill="none" stroke="${K}" stroke-width="1.8"/>
      ${line('M155 140v5M155 173v5M136 159h5M169 159h5M145 142l2 3M165 142l-2 3M145 176l2-3M165 176l-2-3', K, 2)}${shade('M155 126l7 5 9-1 4 8 8 4-1 9 5 8-5 8 1 9-8 4-4 8-9-1-7 5q30-30 0-66z')}
      <g transform="rotate(${hands[s][0]} 155 159)"><path d="M153 162l-1-10 3-6 3 6-1 10z" fill="${K}"/></g><g transform="rotate(${hands[s][1]} 155 159)"><path d="M154 163l-.5-16 1.5-6 1.5 6-.5 16z" fill="${K}"/></g>` +
      (s === 'ticking' ? line('M117 146q-6 13 0 26M193 146q6 13 0 26', E, 3) : line('M174 134l-7 9 7 4-6 8 4 4', K, 1.6)) },
-  ledger: { hit: [284, 146, 62, 62], draw: s => s === 'shelf' ? `<path d="M291 150q11-3 22 0v47h-22z" fill="${E}"/>${shade('M305 149l8 1v47h-8z')}${line('M293 157h18M293 160h18M293 188h18M302 168v10M298 170q4-4 8 0-9 3 0 6-4 4-8 0', K, 1.3)}`
+  ledger: { hit: [284, 146, 62, 62], mark: [320, 152], draw: s => s === 'shelf' ? `<path d="M291 150q11-3 22 0v47h-22z" fill="${E}"/>${shade('M305 149l8 1v47h-8z')}${line('M293 157h18M293 160h18M293 188h18M302 168v10M298 170q4-4 8 0-9 3 0 6-4 4-8 0', K, 1.3)}`
      : (s === 'desk' ? `<rect x="292" y="151" width="20" height="45" fill="none" stroke="${E}" stroke-dasharray="3 3" stroke-width="2"/>` : '') +
        `<path d="M248 270q12-8 24 0 12-8 24 0v17h-48z" fill="${E}"/>${shade('M272 270q12-8 24 0v17h-24z')}${line('M272 270v16M253 273h13M278 273h12M253 277h10M253 281h12M278 277h13', K, 1.2)}<path d="M280 280h11v3h-11z" fill="${R}"/>` },
   glasses: { hit: [12, 250, 58, 52], draw: s => glass(s === 'two' ? 17 : 30, s === 'lipstick') + (s === 'two' ? glass(43) : '') },
@@ -94,11 +94,11 @@ const drawn = {
      (s === 'intact' ? line('M203 284q-12 2-11 9t4 8-4 8 4 8-2 9', E, 2.4) : line('M203 284q-11 2-10 11M190 318q5 3 2 8 0 5 6 6', E, 2.4) +
        `<g transform="translate(216 314) ${s === 'left' ? 'scale(-1 1)' : ''}"><path d="M-7 8L14-9l1 3L-4 11zM-7-4L14 12l1-3L-4-7z" fill="${P}"/><circle cx="-11" cy="11" r="5" fill="none" stroke="${E}" stroke-width="3"/><circle cx="-11" cy="-7" r="5" fill="none" stroke="${E}" stroke-width="3"/></g>`) },
   diary: { hit: [298, 238, 52, 50], draw: s => `<path d="M301 287l7-29h33l7 29z" fill="${E}"/>${shade('M301 287l1-4h45l1 4z')}${line('M313 255v6M319 255v6M325 255v6M331 255v6M337 255v6', H, 1.8)}` + (s !== 'blank' ? `<text x="324.5" y="280" text-anchor="middle" class="ink">${s === 'victor' ? 'V. 9' : 'O.'}</text>` : line('M311 267h27M310 272h29M309 277h31', K, 1)) },
-  rug: { hit: [112, 334, 130, 50], pin: [170, 350], draw: s => `${line(Array.from({ length: 13 }, (_, i) => `M${64 - Math.round(Math.sin(i / 12 * 3.14) * 12)} ${364 + i * 4}l-9 ${i - 6 >> 1}M${296 + Math.round(Math.sin(i / 12 * 3.14) * 12)} ${364 + i * 4}l9 ${i - 6 >> 1}`).join(''), H, 1.4)}
+  rug: { hit: [112, 334, 130, 50], mark: [146, 352], pin: [170, 350], draw: s => `${line(Array.from({ length: 13 }, (_, i) => `M${64 - Math.round(Math.sin(i / 12 * 3.14) * 12)} ${364 + i * 4}l-9 ${i - 6 >> 1}M${296 + Math.round(Math.sin(i / 12 * 3.14) * 12)} ${364 + i * 4}l9 ${i - 6 >> 1}`).join(''), H, 1.4)}
      <ellipse cx="180" cy="388" rx="126" ry="42" fill="${L}"/><ellipse cx="180" cy="388" rx="118" ry="37" fill="none" stroke="${H}" stroke-width="1.6"/><ellipse cx="180" cy="388" rx="98" ry="27" fill="${T}"/>
      ${Array.from({ length: 20 }, (_, i) => { const a = i / 20 * 6.283, x = (180 + 108 * Math.cos(a)).toFixed(1), y = (388 + 32 * Math.sin(a)).toFixed(1); return `<path d="M${x} ${y}m-6 2q6-10 12 0z" fill="${H}"/>`.replace(/M(\S+) (\S+)m-6 2/, (_, p, q) => `M${p - 6} ${+q + 2}`); }).join('')}` +
      (s === 'mud' ? boot(136, 360) + boot(162, 352) + boot(190, 360) + boot(216, 353) : '') },
-  hankie: { hit: [250, 380, 60, 50], draw: s => s !== 'none' ? `<path d="M260 398l12-4 12-9 6 9 11 10-8 8-1 11-14-4-12 5 1-13z" fill="${E}"/>${shade('M290 394l11 10-8 8-1 11-14-4q14-6 12-25z')}${line('M264 400l14-7M268 420l9-3', K, 1)}<text x="280" y="412" text-anchor="middle" class="ink">${s === 'vl' ? 'V.L.' : 'O.P.'}</text>` : '' },
+  hankie: { hit: [246, 376, 66, 54], mark: [284, 381], draw: s => s === 'none' ? `<path d="M249 386h7l9-5 3 3-5 4 10 0 0 4-9 1 8 3-2 4-10-2-1 3-10-1z" fill="${E}"/>${line('M263 389l-5 1M264 394l-6 0', K, 1)}` : `<path d="M260 398l12-4 12-9 6 9 11 10-8 8-1 11-14-4-12 5 1-13z" fill="${E}"/>${shade('M290 394l11 10-8 8-1 11-14-4q14-6 12-25z')}${line('M264 400l14-7M268 420l9-3', K, 1)}<text x="280" y="412" text-anchor="middle" class="ink">${s === 'vl' ? 'V.L.' : 'O.P.'}</text>` },
   trophy: { hit: [12, 368, 60, 62], draw: s => `<path d="M26 374h34l-2 4q1 22-11 27l1 8 9 4v8H29v-8l9-4 1-8q-12-5-11-27z" fill="${E}"/>${shade('M46 374h14l-2 4q1 22-11 27l1 8 9 4v8H46z')}${line('M28 381q-14-1-10 9 3 8 14 7M58 381q14-1 10 9-3 8-14 7', E, 3)}<circle cx="43" cy="389" r="7" fill="${K}"/>${line('M43 384v10M38 387l10 4M38 391l10-4', E, 1.2)}${line('M31 420h24M38 408h10', K, 1.2)}` +
      (s === 'cream' ? `<path d="M29 379q3-5 8-3l6 1q0 6-5 7l-1 7q-4 2-4-5-5-1-4-7z" fill="${R}"/>` : `<path d="M67 362l3 9 9 3-9 3-3 9-3-9-9-3 9-3z" fill="${E}"/>`) },
 };
@@ -127,3 +127,9 @@ export const victim = name => bodies[name] ||= `<g pointer-events="none">${cut(`
   <path d="M86 395q0-16 16-16t17 16q-1 17-17 17T86 395z" fill="${P}"/><path d="M104 379q15 1 15 16-1 17-17 17 8-14 2-33z" fill="${S}"/>
   ${line('M93 392l6 6M99 392l-6 6M106 392l6 6M112 392l-6 6', K, 1.8)}${hair[name]}`)}</g>`;
 export const pin = (id, s) => id === 'ledger' && s !== 'shelf' ? [272, 278] : objects[id].pin || [objects[id].hit[0] + objects[id].hit[2] / 2, objects[id].hit[1] + objects[id].hit[3] / 2];
+
+// A small tag on everything that can be changed, so nothing has to be guessed.
+export const mark = id => {
+  const { hit: [x, y, w], mark: [mx, my] = [x + w - 5, y + 7] } = objects[id];
+  return `<g class="mark" transform="translate(${mx} ${my})"><circle r="8"></circle><path d="M-4 0h8M0-4v8"></path></g>`;
+};
