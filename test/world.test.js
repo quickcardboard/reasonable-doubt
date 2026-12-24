@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { act, begin, replay, retell, verbs } from '../js/world.js';
 import { kitchens } from '../js/levels/kitchen.js';
+import { theatres } from '../js/levels/theatre.js';
 import { storms } from '../js/levels/storm.js';
 
 // Every distinct room reachable in the allowed actions, with a shortest route.
@@ -22,11 +23,11 @@ function explore(level) {
   }
   return [...rooms].map(([k, moves]) => { const w = JSON.parse(k); return { w, moves, r: retell(level, w) }; });
 }
-const all = Object.fromEntries([...kitchens, ...storms].map(l => [l.id, explore(l)]));
+const all = Object.fromEntries([...kitchens, ...theatres, ...storms].map(l => [l.id, explore(l)]));
 const wins = id => all[id].filter(a => a.r.won);
-const level = id => [...kitchens, ...storms].find(l => l.id === id);
+const level = id => [...kitchens, ...theatres, ...storms].find(l => l.id === id);
 const won = (id, ...m) => retell(level(id), replay(level(id), m).world).won;
-if (process.env.SHOW) for (const l of [...kitchens, ...storms]) console.log(l.id, wins(l.id).length, '/', all[l.id].length, wins(l.id).map(a => `\n   ${a.r.staged} ${a.moves.join(' ')}`).join(''), l.secrets.map(x => { const h = all[l.id].filter(a => a.r.secret === x.id); return `\n   ${x.id} x${h.length}: ${h[0]?.moves.join(' ')}`; }).join(''));
+if (process.env.SHOW) for (const l of [...kitchens, ...theatres, ...storms]) console.log(l.id, wins(l.id).length, '/', all[l.id].length, wins(l.id).map(a => `\n   ${a.r.staged} ${a.moves.join(' ')}`).join(''), l.secrets.map(x => { const h = all[l.id].filter(a => a.r.secret === x.id); return `\n   ${x.id} x${h.length}: ${h[0]?.moves.join(' ')}`; }).join(''));
 
 for (const l of storms) test(`${l.id}: winnable flawlessly but rarely, and needs almost every action`, () => {
   assert.ok(wins(l.id).some(a => a.r.staged === 0));
@@ -63,13 +64,13 @@ test('three jobs can be won in two different ways', () => {
   assert.ok(won('witness', 'trophy.curtain', 'clock.wait2', 'parrot.hall', 'window.open', 'parrot.back'));
   assert.ok(won('oldnews', 'trophy.curtain', 'window.open', 'rug.stamp', 'window.close', 'clock.wait2'));
 });
-for (const l of [...kitchens, ...storms]) test(`${l.id}: every secret can be found, and none by doing nothing`, () => {
+for (const l of [...kitchens, ...theatres, ...storms]) test(`${l.id}: every secret can be found, and none by doing nothing`, () => {
   assert.ok(l.actions >= 5 && l.actions <= 7);
   const got = new Set(all[l.id].map(a => a.r.secret).filter(Boolean));
   assert.deepEqual([...got].sort(), l.secrets.map(s => s.id).sort());
   assert.ok(!retell(l, begin(l)).secret);
 });
-for (const l of kitchens) test(`${l.id}: gentle, but never won by accident`, () => {
+for (const l of [...kitchens, ...theatres]) test(`${l.id}: gentle, but never won by accident`, () => {
   const shortest = Math.min(...wins(l.id).map(a => a.moves.length));
   assert.ok(shortest >= 3 && shortest < l.actions, `shortest ${shortest}`);
   assert.ok(all[l.id].every(a => a.r.won || a.r.secret || a.r.breaker >= 0));

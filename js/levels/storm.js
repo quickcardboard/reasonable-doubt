@@ -5,7 +5,6 @@ import { clock, items } from '../world.js';
 // a different way for them to affect each other (the "aha").
 const job = level => ({
   world: true, client: 'odette', litAt: 525, found: 570,
-  how: 'Crumb retells the evening, and stops at the first thing that does not fit.',
   ...level,
   suspects: suspects.map(s => ({ ...s, facts: level.files[s.id] })),
   // The second option only says "this can change"; world.js decides how.

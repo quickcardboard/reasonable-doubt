@@ -17,7 +17,7 @@ const world = () => replay(level, state.moves);
 const look = () => level.world ? looks(world().world) : state.scene;
 let result = null, timer = 0;
 // Which jobs this player has solved.
-let saved = { done: [], secrets: [] };
+let saved = { done: [], secrets: [], seen: [] };
 try { saved = { ...saved, ...JSON.parse(localStorage.getItem('reasonable-doubt')) }; } catch {}
 const remember = (list, id) => {
   if (saved[list].includes(id)) return;
@@ -34,7 +34,9 @@ const actions = {
   menu: () => set({ mode: 'menu', view: null, setting: settings.findIndex(s => s.jobs.includes(level)) }),
   setting: n => { level = settings[+n].jobs[0]; set({ setting: +n, job: levels.indexOf(level), ...fresh() }); },
   job: n => { level = levels[+n]; set({ mode: 'brief', job: +n, ...fresh() }); },
-  start: () => set({ mode: 'stage', view: null }),
+  // The first time anybody enters a room, help opens by itself.
+  start: () => { set({ mode: 'stage', view: null, help: !saved.done.length && !saved.secrets.length && !saved.seen.length }); remember('seen', 'help'); },
+  help: () => set({ help: !state.help }),
   // One step back: a verdict or a brief goes to the menu, the room to its brief.
   up: () => state.mode === 'brief' || state.mode === 'verdict' ? actions.menu() : set({ mode: 'brief', view: null }),
   rules: (page = 0) => set({ view: 'rules:' + page }),
@@ -53,7 +55,7 @@ const actions = {
 
 function set(patch) {
   const focus = document.activeElement?.dataset?.do;
-  state = { ...state, ...patch };
+  state = { ...state, help: false, ...patch };
   render();
   if (focus) document.querySelector(`[data-do="${CSS.escape(focus)}"]`)?.focus({ preventScroll: true });
 }
@@ -126,10 +128,10 @@ function drawRoom() {
     if (!o) return plain ? `<g class="idle">${draw(plain)}</g>` : '';
     const [x, y, w, h] = hit(id, scene[id]);
     const touched = scene[id] !== o.options[0].id;
-    // A changed item keeps a cream glint for as long as it can still be used.
+    // A changed item keeps a white glint for as long as it can still be used.
     const usable = live && (level.world ? left() > 0 && verbs(level, world().world, id).length : o.options.length > 1);
     // Stone grey: only changes when something else happens.
-    const react = live && level.world && indirect(level, world().world, id);
+    const react = level.world && indirect(level, world().world, id);
     const cls = (fresh.includes(id) ? 'fresh ' + (scene.cat === 'out' ? 'away ' : '') : '') + (touched ? 'touched ' : '') + (usable ? 'usable ' : '') + (react ? 'indirect ' : '') + (state.view === 'o:' + id && live ? 'sel' : now?.at.includes(id) ? 'look' : '');
     return `<g class="obj ${cls}" data-do="look ${id}" ${live ? 'tabindex="0" role="button"' : ''} aria-label="${o.name}${touched ? ', changed' : ''}"><g class="body">${draw(scene[id])}</g>
       <rect class="hit" x="${x}" y="${y}" width="${w}" height="${h}" rx="6"/></g>`;
@@ -147,7 +149,7 @@ function drawRoom() {
         <rect x="${cardX(i)}" y="90" width="108" height="6" fill="var(--k)"/><rect x="${cardX(i)}" y="90" width="${Math.min(1, n / 9) * 108}" height="6" fill="#ff5340"/>
         <rect class="hit" x="${cardX(i)}" y="20" width="108" height="76"/></g>`;
     }).join('') +
-    room.under.map(thing).join('') + victim(level.victim) + room.over.map(thing).join('') +
+    room.under.map(thing).join('') + (room.corpse === false ? '' : victim(level.victim)) + room.over.map(thing).join('') +
     (fresh.includes('flour') && /^spilt$/.test(scene.flour) ? puff : '') + (fresh.includes('cat') ? `<g class="obj touched">${walker(scene.cat)}</g>` : '') +
     tear + `<g pointer-events="none">${strings}</g>`;
   drawPuppets(now, scene);
@@ -172,7 +174,17 @@ function ending() {
 const same = () => level.world ? !state.moves.length : level.objects.every(o => state.scene[o.id] === o.options[0].id);
 const money = r => '£' + (level.fee - (r.framed ? 0 : r.staged * 1000)).toLocaleString('en-GB');
 
+// Everything that is true of every job, so that no job has to repeat it.
+const help = () => `<div class="top"><h2>How to play</h2>${button('help', icon.close, 'icon', 'aria-label="Close"')}</div>
+  <p>Rearrange the room, then call the police. Order matters, and undo is free.</p>
+  <ul class="keys"><li><i class="white"></i><span><b>White:</b> tap it to change it.</span></li>
+    <li><i class="grey"></i><span><b>Grey:</b> only changes when something else happens. Tap it to see what it reacts to.</span></li>
+    <li><i class="orange"></i><span><b>Orange:</b> it has changed. A bright edge means it still can.</span></li></ul>
+  <p><b>Inspector Crumb</b> retells the evening, and stops at the first thing that does not fit. Fix that, and call her again.</p>
+  <p><b>The titles at the bottom</b> are endings to find: the job, and two secrets. Tap a suspect to read their file.</p>`;
+
 function panel() {
+  if (state.help) return help();
   if (state.mode === 'menu') {
     const s = settings[state.setting];
     return `<div class="row tabs">${settings.map((x, i) => button('setting ' + i, x.name, '', `aria-pressed="${x === s}"`)).join('')}</div>
@@ -180,7 +192,7 @@ function panel() {
       button('job ' + levels.indexOf(l), `<span>${l.title}<em>${l.tease}</em></span><small>${l.secrets ? `${found(l)} of ${l.secrets.length + 1} endings` : saved.done.includes(l.id) ? 'Solved' : ''}</small>`)).join('')}</div>`;
   }
 
-  if (state.mode === 'brief') return `<h2>${level.title}</h2>${level.brief.map(p => `<p>${p}</p>`).join('')}${level.how ? `<p>${level.how}</p>` : ''}
+  if (state.mode === 'brief') return `<h2>${level.title}</h2>${level.brief.map(p => `<p>${p}</p>`).join('')}
     <div class="row">${button('start', 'Enter the room', 'go')}</div>`;
 
   if (state.mode === 'probe') {
@@ -224,7 +236,7 @@ function panel() {
     }).join('')}</div>`;
   }
   return `<div class="top"><h2>Frame ${suspect(level.target).full}</h2>${tally()}</div>
-    <p>Tap anything cream to change it, or a suspect for their file. Crumb cries foul at ${level.stagedLimit} signs of staging.</p>
+    <p>Crumb cries foul at ${level.stagedLimit} signs of staging.</p>
     <div class="row">${button('police', 'Call the police', 'go')}${button('rules', 'How Crumb thinks')}</div>
     <p class="key">${keyRules().map(r => r[1]).join(' ')}</p>`;
 }
@@ -248,7 +260,7 @@ function worldPanel() {
       }).join('') || '<p>You cannot change this directly right now.</p>'}</div>`;
   }
   return `<div class="top"><h2>${level.heading || clock(w.clock.time) + (w.clock.time >= level.found ? '. The cocoa is here' : '')}</h2>${tally()}</div>
-    ${notes.length ? `<ul class="notes">${notes.map(n => `<li>${n}</li>`).join('')}</ul>` : `<p>${level.goal} Tap anything cream.${level.items.some(id => indirect(level, w, id)) ? ' Anything <b class="stone">grey</b> only changes when something else happens.' : ''}</p>`}
+    ${notes.length ? `<ul class="notes">${notes.map(n => `<li>${n}</li>`).join('')}</ul>` : `<p>${level.goal}</p>`}
     <div class="row">${button('police', 'Call the police', 'go')}${button('undo', 'Undo', '', state.moves.length ? '' : 'disabled')}</div>`;
 }
 
@@ -256,6 +268,8 @@ function render() {
   clearTimeout(timer);
   if (state.mode === 'probe' || state.mode === 'verdict') result = level.world ? retell(level, world().world) : investigate(level, state.scene);
   // The way out of a job lives up here, so the panel never needs to scroll.
+  $('help').innerHTML = state.mode === 'probe' ? '' : button('help', '?', 'icon ask', `aria-label="How to play" aria-expanded="${!!state.help}"`);
+  document.body.dataset.help = !!state.help;
   $('nav').innerHTML = state.mode === 'menu' ? '<h1>Reasonable doubt</h1>' : button('up', icon.back, 'icon', `aria-label="${state.mode === 'brief' || state.mode === 'verdict' ? 'All jobs' : 'Back to the brief'}"`) +
     (state.mode === 'brief' ? '' : button('reset', icon.reset, 'icon', `aria-label="Start over" ${same() ? 'disabled' : ''}`));
   if (state.mode === 'verdict' && result.won) remember('done', level.id);

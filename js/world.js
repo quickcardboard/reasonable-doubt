@@ -19,6 +19,20 @@ const print = (w, who) => { w.flour.tracks = [...new Set([...w.flour.tracks, who
 // The cat always takes the same way across the kitchen: past the body.
 const cross = (w, note) => { if (w.flour.spilled) { print(w, 'paws'); note('She leaves paw prints in the flour.'); } };
 
+// The theatre. Whatever comes down stops at the stage, unless the trapdoor is open.
+const flatten = (w, note) => { if (!w.fan.flat) { w.fan.flat = true; note('It flattens Odette’s fan.'); } };
+const dropChandelier = (w, note) => {
+  w.chandelier.at = w.trap.open ? 'below' : 'stage';
+  note(w.trap.open ? 'The chandelier falls through the trapdoor.' : 'The chandelier crashes onto the stage.');
+  if (w.body.at === w.chandelier.at) note('It lands on her.');
+  if (!w.trap.open) flatten(w, note);
+};
+const dropBody = (w, note) => {
+  Object.assign(w.body, { at: w.trap.open ? 'below' : 'stage', fell: true, hooked: false });
+  note(w.trap.open ? 'She falls, straight through the trapdoor.' : 'She falls onto the stage.');
+  if (!w.trap.open && !w.fan.flat) { w.fan.flat = true; note('She lands on Odette’s fan. It is flattened.'); }
+};
+
 // about: the item's behaviour, always shown. verbs: what you can do. on: how it reacts.
 export const items = {
   // The kitchen
@@ -56,6 +70,53 @@ export const items = {
       fish: (w, note) => { if (w.cat.at !== 'basket') return; w.cat.at = 'stove'; w.salmon.state = 'eaten'; note('The cat smells fish. She walks over and eats it all.'); cross(w, note); },
       door: (w, note) => { if (w.cat.at === 'out') return; w.cat.at = 'out'; note('The cat runs out into the garden.'); cross(w, note); },
     } },
+
+  // The theatre
+  spotlight: { name: 'Spotlight', start: { aim: 'stage' }, about: 'It points at the stage every night. It is hot enough to burn through a rope.',
+    look: s => s.aim,
+    verbs: [
+      { id: 'rope', label: 'Point it at the rope', when: w => w.spotlight.aim === 'stage', do: (w, note, emit) => { w.spotlight.aim = 'rope'; note('The spotlight is on the rope.'); emit('scorch'); } },
+      { id: 'stage', label: 'Point it back at the stage', when: w => w.spotlight.aim === 'rope', do: (w, note) => { w.spotlight.aim = 'stage'; note('The spotlight is back on the stage.'); } }] },
+  trap: { name: 'Trapdoor', start: { open: false }, about: 'It is in the middle of the stage. When it is open, whatever is above it falls through.',
+    look: s => s.open ? 'open' : 'shut',
+    verbs: [
+      { id: 'open', label: 'Open it', when: w => !w.trap.open, do: (w, note) => {
+        w.trap.open = true; note('The trapdoor is open.');
+        if (w.body.at === 'stage' && !w.body.hooked) { w.body.at = 'below'; note('She falls through it.'); }
+        if (w.chandelier.at === 'stage') { w.chandelier.at = 'below'; note('The chandelier falls through it.'); if (w.body.at === 'below') note('It lands on her.'); }
+      } },
+      { id: 'close', label: 'Close it', when: w => w.trap.open && !(w.body.hooked && w.body.at === 'below'), do: (w, note) => { w.trap.open = false; note('The trapdoor is shut.'); } }] },
+  rope: { name: 'Rope', start: { state: 'tied' },
+    about: (w, level) => ({ loose: 'The knot is undone.', burnt: 'It is scorched right through.' })[w.rope.state] || (level.without ? 'An old rope. It holds up the chandelier. A flame, or anything as hot, would snap it.'
+      : `One end holds up the chandelier. The other has a hook for flying people, which reaches the stage${w.trap.open ? ', and through the trapdoor' : ''}. The chandelier is heavier than she is.`),
+    look: (s, w) => [s.state, w.body.hooked ? w.body.at : 'free', w.chandelier.at].join('-'),
+    verbs: [
+      { id: 'hook', label: 'Hook her onto it', when: w => w.rope.state === 'tied' && !w.body.hooked && (w.body.at === 'stage' || w.trap.open), do: (w, note) => { w.body.hooked = true; note('She is on the hook.'); } },
+      { id: 'unhook', label: 'Unhook her', when: w => w.body.hooked, do: (w, note) => {
+        if (w.body.at === 'up') return dropBody(w, note);
+        w.body.hooked = false; note('She is off the hook.');
+        if (w.body.at === 'stage' && w.trap.open) { w.body.at = 'below'; note('She falls through the trapdoor.'); }
+      } },
+      { id: 'loose', label: 'Undo the knot', when: w => w.rope.state === 'tied', do: (w, note) => {
+        w.rope.state = 'loose'; note('The rope runs free.');
+        if (w.body.hooked) { w.body.at = 'up'; note('The chandelier goes down, and she goes up.'); }
+        dropChandelier(w, note);
+      } }],
+    on: { scorch: (w, note) => {
+      if (w.rope.state === 'burnt') return;
+      w.rope.state = 'burnt'; note('The rope snaps.');
+      const flying = w.body.at === 'up';
+      if (w.chandelier.at === 'up') dropChandelier(w, note);
+      if (flying) dropBody(w, note);
+      w.body.hooked = false;
+    } } },
+  body: { name: 'The leading lady', start: { at: 'stage', hooked: false, fell: false }, verbs: [], on: {},
+    about: w => ({ stage: 'She is on the stage, over the trapdoor.', below: 'She is under the stage.', up: 'She is flying. It suits her.' })[w.body.at] + (w.body.hooked ? ' She is on the hook.' : ' She is too heavy for you to move.'),
+    look: s => `${s.who}-${s.at}${s.fell ? '-fell' : ''}` },
+  chandelier: { name: 'Chandelier', start: { at: 'up' }, verbs: [], on: {},
+    about: w => w.chandelier.at === 'up' ? 'The rope holds it up. If the rope goes, so does the chandelier, and it will flatten anything it lands on.' : 'It is much too heavy for you to move. It could still fall further.', look: s => s.at },
+  fan: { name: 'Odette’s fan', start: { flat: false }, verbs: [], on: {},
+    about: w => w.fan.flat ? 'It is in splinters. It could be anybody’s.' : 'It says “O.P.” in gold. It is caught between the boards. Something heavy landing on the stage would flatten it.', look: s => s.flat ? 'flat' : 'whole' },
 
   // The study
   clock: { name: 'Wall clock', start: { time: 525 }, about: (w, level) => `The cocoa arrives at ${clock(level.found)}. Be gone by then.`,
@@ -152,7 +213,7 @@ export function act(level, world, move) {
 // Play a list of moves from the start.
 export const replay = (level, moves) => moves.reduce((r, m) => act(level, r.world, m), { world: begin(level), notes: [] });
 
-export const looks = w => Object.fromEntries(Object.keys(w).map(id => [id, items[id].look(w[id])]));
+export const looks = w => Object.fromEntries(Object.keys(w).map(id => [id, items[id].look(w[id], w)]));
 
 // Crumb retells the evening in order. A level's story calls say() for each step
 // and returns a verdict, or 'secret:id' for another story that also holds together. If that is not the target, the last thing she said is

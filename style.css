@@ -1,6 +1,7 @@
 /* A room sets its own hues (k darkest to pale lightest). Everything that carries meaning stays the same. */
 body{--k:#071f22;--d:#0b3133;--t:#0f4a4b;--l:#1f6d69;--h:#5fa396;--pale:#9cc7b8;--furniture:#3f8a80;--deep:var(--k);--ink:var(--k)}
 body[data-room=kitchen]{--k:#0a1530;--d:#14234a;--t:#1d3469;--l:#2f5096;--h:#7fa0d6;--pale:#b4c8ea;--furniture:#5c80c0}
+body[data-room=theatre]{--k:#210812;--d:#3a1020;--t:#5a1a30;--l:#823048;--h:#c98a90;--pale:#ecc6c4;--furniture:#a85a6a}
 :root{color-scheme:dark;--paper:#fff1d8;--orange:#ff9a1f;--red:#ff5340;--stone:#aea592}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%;margin:0}
@@ -8,7 +9,7 @@ body{background:var(--deep);color:var(--paper);font:16px/1.4 Jost,system-ui,sans
 /* Nothing scrolls: the paper takes the height it needs, and the room scales to fit the rest. */
 main{height:100vh;height:100dvh;max-width:520px;margin:auto;display:flex;flex-direction:column}
 header{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:0 16px;height:42px;flex:none}
-#nav{display:flex;gap:2px;align-items:center}.icon{border:0;width:44px;min-height:42px;padding:10px;flex:none}#nav .icon{color:var(--paper)}#nav .icon:first-child{margin-left:-11px}.icon svg{display:block;width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+#nav{display:flex;gap:2px;align-items:center}.icon{border:0;width:44px;min-height:42px;padding:10px;flex:none}#nav .icon,#help .icon{color:var(--paper)}#help .icon{margin-right:-11px}#nav .icon:first-child{margin-left:-11px}.icon svg{display:block;width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
 h1,h2{font-family:Limelight,Georgia,serif;font-weight:400;line-height:1.05;margin:0}
 h1{font-size:clamp(16px,4.7vw,21px)}h2{font-size:26px}
 h1{white-space:nowrap}
@@ -58,7 +59,7 @@ ul,ol{margin:8px 0;padding-left:20px}li{margin:5px 0}
 .idle{color:var(--furniture)}
 .obj.indirect{color:var(--stone)}
 .obj.touched{color:var(--orange)}
-.glint{display:none}.touched.usable .glint,.touched.indirect .glint{display:inline}
+.glint{display:none}.touched.usable .glint,[data-mode=stage] .touched.indirect .glint{display:inline}
 .touched.indirect .glint path{stroke:var(--stone)}
 .obj .hit{fill:transparent}
 .obj.sel .hit{stroke:var(--orange);stroke-width:2.5;stroke-dasharray:6 4}
@@ -103,3 +104,9 @@ ul,ol{margin:8px 0;padding-left:20px}li{margin:5px 0}
 @media(prefers-reduced-motion:reduce){*,*::before{animation:none!important;transition:none!important}.walker,.puff,.zzz{display:none}}
 
 @media(min-width:860px){main{max-width:1000px;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)}header{grid-column:1/-1}#room{height:100%}}
+#help .ask{font:400 24px/22px Limelight,Georgia,serif;text-decoration:none}
+.keys{list-style:none;padding:0}.keys li{display:flex;gap:10px;align-items:flex-start}.keys i{flex:none;width:18px;height:18px;margin-top:3px;border:2px solid var(--ink);border-radius:6px 2px 5px 3px}.keys .white{background:#fffaf0}.keys .grey{background:var(--stone)}.keys .orange{background:var(--orange)}
+[data-help=true] #room{min-height:0}.tabs button{padding:8px 4px}
+.fall,.rise{transform-box:view-box}.fresh .fall{animation:fall .55s cubic-bezier(.6,0,.9,.6) both}.fresh .rise{animation:rise .8s cubic-bezier(.3,1.3,.5,1) both}
+@keyframes fall{from{transform:translateY(-110px)}to{transform:none}}@keyframes rise{from{transform:translateY(90px)}to{transform:none}}
+@media(prefers-reduced-motion:reduce){.fresh .fall,.fresh .rise{animation:none!important}}

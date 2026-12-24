@@ -3,8 +3,8 @@
 A dark comedy puzzle game for phones, played backwards: you are paid to stage a
 crime scene and frame someone, then you watch a detective reason through it.
 
-This is a prototype with three settings: an easy kitchen, a trickier storm (both on
-a new core), and a study on the original rules. It exists to answer one question: is watching the
+This is a prototype with four settings: an easy kitchen, a theatre, a trickier
+storm (all on a new core), and a study on the original rules. It exists to answer one question: is watching the
 detective work through your scene tense and funny?
 
 ## Play
@@ -14,11 +14,12 @@ detective work through your scene tense and funny?
 
 ## How it fits together
 
-- `js/world.js`: the new core, used by the kitchen and storm jobs. Items react to events
+- `js/world.js`: the new core, used by every setting but the study. Items react to events
   such as wind, rain and thunder, so they affect each other and order matters.
   The detective retells the evening and stops at the first thing that breaks it.
 - `js/levels/kitchen.js`: the easy jobs, with no clock and actions to spare. The cat is
   the mechanic: she can be tempted or let out, but never told what to do.
+- `js/levels/theatre.js`: a rope, a chandelier, a trapdoor and a hook. Things fall.
 - `js/levels/storm.js`: the stormy night jobs. Each has 5 to 7 actions, a main ending
   and two secret ones. A secret is a different story that also holds together.
 - `js/engine.js`: the original core, used by the other jobs. Pure rules, no randomness. Every change to the
@@ -28,7 +29,7 @@ detective work through your scene tense and funny?
   shown on its own screen. Each job turns on a single realisation,
   written down as its `aha`. If a new job has no new `aha`, it is not a new job.
 - `js/levels/pell.js`: the cast and every clue the study can hold.
-- `js/art.js`: the room, drawn as a linoprint. Each room has its own hues (`style.css`). Cream is
+- `js/art.js`: the room, drawn as a linoprint. Each room has its own hues (`style.css`). White is
   evidence, marmalade is anything you tampered with, stone grey is
   evidence that only reacts to other things, and red is the detective.
 - `js/lino.js`: turns clean shapes into hand-cut ones: uneven edges, gouge marks.

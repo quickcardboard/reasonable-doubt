@@ -9,7 +9,6 @@ const cast = [
 ];
 const job = level => ({
   world: true, room: 'kitchen', heading: 'The kitchen', client: 'odette', ruled: 'a kitchen accident',
-  how: 'Crumb retells the evening, and stops at the first thing that does not fit.',
   ...level,
   suspects: cast.map(s => ({ ...s, facts: level.files[s.id] })),
   objects: level.items.map(id => ({ id, name: items[id].name, options: [{ id: items[id].look({ ...items[id].start, ...level.start?.[id] }) }, {}] })),
