@@ -13,6 +13,7 @@ const job = level => ({
 });
 const odette = ['Your client. She did it', 'Orange blossom hand cream', 'Hums opera, constantly'];
 const burning = say => say('The candle is still burning, so it cannot tell me when this happened. And if I have no time, I have no case.', 'candle');
+const struck = say => say('This award has been struck by lightning. I cannot arrest the weather. Good night.', 'trophy');
 // Odette's hand cream, on the weapon or on the curtain.
 const cream = (w, say, name) => {
   if (w.trophy.cream) say(`But the murder weapon, this marmalade award, is covered in orange blossom hand cream. ${name} does not moisturise. Odette does.`, 'trophy', { to: ['odette'], n: 9 });
@@ -34,8 +35,23 @@ export const storms = [
     items: ['clock', 'window', 'candle', 'rug', 'glasses', 'parrot', 'trophy'],
     without: ['parrot.hall', 'window.slam'],
     furniture: { phone: null, ashtray: null },
+    secrets: [
+      { id: 'truth', title: 'The truth', hint: 'Have you considered honesty?', text: 'Crumb solves the crime, because you let her. Odette is led away, still humming. It is the only honest night’s work you have ever done, and it pays nothing.' },
+      { id: 'god', title: 'An act of God', hint: 'Metal, a windowsill, and patience.', text: 'Septimus was holding his award up to admire it, Crumb decides, when the heavens disagreed. Nobody is arrested. Odette pays half, and starts going to church.' },
+    ],
     story(w, say, out) {
+      if (w.trophy.struck) {
+        say('This award has been struck by lightning. It is still warm.', 'trophy');
+        say('An open window, a violent storm, and a man fond of holding his trophy aloft. There is no murderer here. Only weather.', 'window');
+        return 'secret:god';
+      }
       if (!out) { burning(say); return 'nobody'; }
+      if (!w.rug.wet && !w.rug.prints && w.trophy.cream && w.glasses.lipstick && w.parrot.says === 'Odette, no!') {
+        say('Nobody came in from outside. The rug is dry. So it was somebody already in the house.', 'rug');
+        say('Plum lipstick on the glass, orange blossom hand cream on the weapon.', 'trophy', { to: ['odette'], n: 6 });
+        say('And the parrot says “Odette, no!” I must say, this is the most cooperative crime scene I have ever attended.', 'parrot', { to: ['odette'] });
+        return 'secret:truth';
+      }
       if (out <= 540) { say(`The candle went out at ${clock(out)}. Bram was in the greenhouse with the vicar until nine, admiring a marrow. It was not him.`, 'candle', { clear: 'bram' }); return 'nobody'; }
       say(`The candle has burnt down to ${clock(out)}. So that is when it happened.`, 'candle');
       if (!w.rug.wet && !w.rug.prints) { say('But the rug is bone dry. Nobody came in from the garden tonight.', 'rug'); return 'nobody'; }
@@ -68,14 +84,24 @@ export const storms = [
     without: ['parrot.shout'],
     about: { parrot: 'It repeats the last loud thing it heard. Odette is out in the hall, humming.' },
     furniture: { phone: null, ashtray: null, diary: 'victor' },
+    secrets: [
+      { id: 'flown', title: 'A flight risk', hint: 'What would you think, if the witness left by the window?', text: 'The parrot is wanted in four counties. It is still in the hall. Nobody thinks to look there, and Odette pays you to keep quiet.' },
+      { id: 'encore', title: 'An encore', hint: 'The parrot is a quick study, given time in the right company.', text: 'Odette is convicted by her own humming, performed by a parrot. The reviews are excellent. There is no fee.' },
+    ],
     story(w, say, out) {
+      if (w.trophy.struck) { struck(say); return 'nobody'; }
       if (!out) { burning(say); return 'nobody'; }
       if (out <= 540) { say(`The candle went out at ${clock(out)}. Victor was still judging jam. He made a child cry at nine exactly. It was not him.`, 'candle', { clear: 'victor' }); return 'nobody'; }
       say(`The candle has burnt down to ${clock(out)}. And the diary says “Victor, 9 sharp.”`, 'candle', { to: ['victor'] });
       if (cream(w, say, 'Victor')) return 'odette';
       say('The award has been rinsed by the rain. No help there. If only there were a witness.', 'trophy');
+      if (w.parrot.hall && w.window.open) {
+        say('Hello. An empty perch, a few feathers, and a wide open window.', 'parrot');
+        say('The only witness has fled the scene. Innocent birds do not run. I want every parrot in the county brought in for questioning.', 'window');
+        return 'secret:flown';
+      }
       if (w.parrot.hall) { say('There is an empty perch, and the parrot is out in the hall. Who sends the only witness out of the room?', 'parrot'); return 'nobody'; }
-      if (w.parrot.says === 'Tra la la!') { say('The parrot is humming opera. Now, who do we know who hums opera?', 'parrot', { to: ['odette'], n: 9 }); return 'odette'; }
+      if (w.parrot.says === 'Tra la la!') { say('The parrot is humming opera. Rather well. Now, who do we know who hums opera?', 'parrot', { to: ['odette'], n: 9 }); return 'secret:encore'; }
       if (w.parrot.says !== 'Victor, stop!') { say(`The parrot says “${w.parrot.says}” So Victor was expected, but nobody can tell me that he came.`, 'parrot'); return 'nobody'; }
       say('And the parrot says “Victor, stop!” in Cordelia’s own voice. Thank you. No further questions.', 'parrot', { to: ['victor'], n: 6 });
       return 'victor';
@@ -95,11 +121,27 @@ export const storms = [
     start: { clock: { time: 540 }, candle: { lit: false, burnt: 0 } },
     without: ['window.slam'],
     furniture: { ashtray: null },
+    secrets: [
+      { id: 'slip', title: 'An accident at home', hint: 'Perhaps nobody came in at all. Perhaps it was the rug.', text: 'Rupert’s death is blamed on soft furnishings. Odette pays half, and the rug is taken away for everyone’s safety.' },
+      { id: 'boots', title: 'If the boot fits', hint: 'Bram is at the pub. So who is in his boots?', text: 'You are arrested in Bram’s boots, which are two sizes too big. You do not get far.' },
+    ],
     story(w, say, out) {
+      if (w.trophy.struck) { struck(say); return 'nobody'; }
       if (!out) { burning(say); return 'nobody'; }
+      if (out >= 540 && w.rug.prints && w.rug.wet) {
+        say(`The candle went out at ${clock(out)}. By then Bram was at the pub, singing.`, 'candle', { clear: 'bram' });
+        say('Yet here are his boot prints, still wet. So somebody else is walking about in Bram’s boots.', 'rug');
+        say('Those are very large boots you are wearing. For a guest.', 'rug');
+        return 'secret:boots';
+      }
       if (out >= 540) { say(`The candle went out at ${clock(out)}. By then Bram was at the pub, singing. Everybody remembers. Everybody wishes they did not.`, 'candle', { clear: 'bram' }); return 'nobody'; }
       say(`The candle went out at ${clock(out)}. It is ${clock(w.clock.time)} now. So this is old news.`, 'candle');
       if (!w.rug.wet && !w.rug.prints) { say('But there is not a mark on the rug. Nobody came in from the garden tonight.', 'rug'); return 'nobody'; }
+      if (!w.rug.prints && !w.trophy.cream && !w.trophy.curtain && w.trophy.at === 'floor') {
+        say('The rug is soaking wet, and there is not a single footprint on it. So nobody else was here.', 'rug');
+        say('A wet rug, and a large metal award standing exactly where a head would land. Oh, Rupert. You slipped.', 'trophy');
+        return 'secret:slip';
+      }
       if (!w.rug.prints) { say('The rug is wet, but there is not a single footprint on it. Somebody opened a window. That is not a crime.', 'rug'); return 'nobody'; }
       if (w.rug.wet) { say('There are boot prints, but they are still wet. These are minutes old, and Bram has been at the pub since nine.', 'rug', { clear: 'bram' }); return 'nobody'; }
       say('There are boot prints, and they are bone dry. They have been here a while. Size eleven, with a trace of begonia. Hello, Bram.', 'rug', { to: ['bram'], n: 6 });
@@ -125,10 +167,25 @@ export const storms = [
     about: { rug: 'Soaked, with Bram’s boot prints all over it. Fresh rain would wash them off. With the window shut it dries in half an hour, prints and all.',
       parrot: 'It repeats the last loud thing it heard, which was thunder.' },
     furniture: { phone: null, ashtray: null, diary: 'victor', trophy: 'clean' },
+    secrets: [
+      { id: 'jailbreak', title: 'A jailbreak', hint: 'Odette’s plan was not hopeless. It only needed to look less fresh.', text: 'It turns out Bram escaped hours ago, and had the worst possible luck. Odette was right all along, and is unbearable about it.' },
+      { id: 'inside', title: 'An inside job', hint: 'If nobody could have come in, and nobody had, then who is left?', text: 'You hid the storm perfectly, and forgot to leave a murderer. Crumb follows the humming. There is no fee.' },
+    ],
     story(w, say, out) {
       if (!out) { burning(say); return 'nobody'; }
+      if (out <= 540 && !w.rug.prints && !w.rug.wet && !w.window.open) {
+        say(`The candle went out at ${clock(out)}. Victor was still judging jam, and Bram was in my cells.`, 'candle', { clear: 'victor' });
+        say('The window is shut and the rug is dry. Nobody came in at all. So it was somebody who was already here.', 'window', { clear: 'bram' });
+        say('I can hear humming.', 'parrot', { to: ['odette'], n: 9 });
+        return 'secret:inside';
+      }
       if (out <= 540) { say(`The candle went out at ${clock(out)}. Victor was still judging jam. He made a child cry at nine exactly. It was not him.`, 'candle', { clear: 'victor' }); return 'nobody'; }
       say(`The candle has burnt down to ${clock(out)}. And the diary says “Victor, 9 sharp.”`, 'candle', { to: ['victor'], n: 6 });
+      if (w.rug.prints && !w.rug.wet && !w.window.open) {
+        say('But these are Bram’s boot prints, bone dry. He was here for some time. And Bram is in my cells. One moment, I shall ring the station.', 'rug', { to: ['bram'], n: 9 });
+        say('Bram is not in my cells. There is a hole in the wall, and it has been neatly planted with begonias.', 'rug');
+        return 'secret:jailbreak';
+      }
       if (w.rug.prints) { say('But these are Bram’s boot prints, and Bram has been in my cells since lunch. So somebody put them here for me to find.', 'rug'); return 'staged'; }
       if (w.window.open) { say('But the window is wide open. Anybody could have climbed in, and Victor always uses the door.', 'window'); return 'nobody'; }
       if (w.rug.wet) { say('But the rug is wet. That window has been open tonight, so anybody could have climbed in.', 'rug'); return 'nobody'; }

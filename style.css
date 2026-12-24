@@ -1,4 +1,4 @@
-:root{color-scheme:dark;--deep:#071f22;--paper:#fff1d8;--ink:#071f22;--orange:#ff9a1f;--red:#ff5340}
+:root{color-scheme:dark;--deep:#071f22;--paper:#fff1d8;--ink:#071f22;--orange:#ff9a1f;--red:#ff5340;--lilac:#c6adf0}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%;margin:0}
 body{background:var(--deep);color:var(--paper);font:16px/1.4 Jost,system-ui,sans-serif;overflow-x:clip}
@@ -24,6 +24,8 @@ button:focus-visible,[role=button]:focus-visible{outline:3px solid var(--orange)
 .opts button[aria-pressed=true]{background:var(--ink);color:var(--paper);opacity:1}
 .opts small{font-size:13px;flex:none}
 ul,ol{margin:8px 0;padding-left:20px}li{margin:5px 0}
+h3{font-size:16px;margin:16px 0 4px}.ends{list-style:none;padding:0}.ends li{padding-left:26px;position:relative}.ends li::before{content:"";position:absolute;left:0;top:4px;width:14px;height:14px;border:2px solid var(--ink);border-radius:50%}.ends .got{font-weight:700}.ends .got::before{background:var(--orange)}
+.lilac{background:var(--lilac);padding:0 5px;border-radius:5px 2px 6px 3px}
 .log{list-style:none;padding:0}
 .log li{padding:8px 10px;border-radius:0}
 .log .broke{background:var(--red);color:var(--ink);font-weight:700}
@@ -40,8 +42,10 @@ ul,ol{margin:8px 0;padding-left:20px}li{margin:5px 0}
 /* room */
 .obj{cursor:pointer;color:var(--paper)}
 .idle{color:#3f8a80}
+.obj.indirect{color:var(--lilac)}
 .obj.touched{color:var(--orange)}
-.glint{display:none}.touched.usable .glint{display:inline}
+.glint{display:none}.touched.usable .glint,.touched.indirect .glint{display:inline}
+.touched.indirect .glint path{stroke:var(--lilac)}
 .obj .hit{fill:transparent}
 .obj.sel .hit{stroke:var(--orange);stroke-width:2.5;stroke-dasharray:6 4}
 .obj.look .hit{stroke:var(--red);stroke-width:3}

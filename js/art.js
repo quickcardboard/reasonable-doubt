@@ -103,7 +103,7 @@ const drawn = {
   hankie: { hit: [246, 376, 66, 54], draw: s => s === 'none' ? `<g transform="translate(-124 -196) scale(1.5)"><path d="M249 386h7l9-5 3 3-5 4 10 0 0 4-9 1 8 3-2 4-10-2-1 3-10-1z" fill="${E}"/>${line('M263 389l-5 1M264 394l-6 0', K, 1)}</g>` : `<path d="M260 398l12-4 12-9 6 9 11 10-8 8-1 11-14-4-12 5 1-13z" fill="${E}"/>${shade('M290 394l11 10-8 8-1 11-14-4q14-6 12-25z')}${line('M264 400l14-7M268 420l9-3', K, 1)}<text x="280" y="412" text-anchor="middle" class="ink">${s === 'vl' ? 'V.L.' : 'O.P.'}</text>` },
   trophy: { hit: [12, 368, 60, 62], sill: [30, 180, 48, 50], draw: s => {
     const cup = `<path d="M26 374h34l-2 4q1 22-11 27l1 8 9 4v8H29v-8l9-4 1-8q-12-5-11-27z" fill="${E}"/>${shade('M46 374h14l-2 4q1 22-11 27l1 8 9 4v8H46z')}${line('M28 381q-14-1-10 9 3 8 14 7M58 381q14-1 10 9-3 8-14 7', E, 3)}<circle cx="43" cy="389" r="7" fill="${K}"/>${line('M43 384v10M38 387l10 4M38 391l10-4', E, 1.2)}${line('M31 420h24M38 408h10', K, 1.2)}` +
-      (s.includes('cream') ? `<path d="M29 379q3-5 8-3l6 1q0 6-5 7l-1 7q-4 2-4-5-5-1-4-7z" fill="${R}"/>` : `<path d="M67 362l3 9 9 3-9 3-3 9-3-9-9-3 9-3z" fill="${E}"/>`);
+      (s.includes('burnt') ? `<path d="M30 374l6 9-4 6 7 9-3 7 9 6-2-9 5-7-7-6 4-8-6-7z" fill="${K}"/>${line('M34 366q-5-6 0-11M46 364q-5-7 1-13M56 367q-4-5 1-10', '#9cc7b8', 2)}` : s.includes('cream') ? `<path d="M29 379q3-5 8-3l6 1q0 6-5 7l-1 7q-4 2-4-5-5-1-4-7z" fill="${R}"/>` : `<path d="M67 362l3 9 9 3-9 3-3 9-3-9-9-3 9-3z" fill="${E}"/>`);
     return (s.startsWith('sill') ? `<g transform="translate(18 -114) scale(.8)">${cup}</g>` : cup) +
       (s.endsWith('curtain') ? `<path d="M96 158q7-6 11 1 3 9-3 13l-1 12q-5 2-4-9-7-7-3-17z" fill="${R}"/>` : '');
   } },

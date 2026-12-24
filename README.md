@@ -17,6 +17,8 @@ detective work through your scene tense and funny?
 - `js/world.js`: the new core, used by the stormy night jobs. Items react to events
   such as wind, rain and thunder, so they affect each other and order matters.
   The detective retells the evening and stops at the first thing that breaks it.
+- `js/levels/storm.js`: the stormy night jobs. Each has 5 to 7 actions, a main ending
+  and two secret ones. A secret is a different story that also holds together.
 - `js/engine.js`: the original core, used by the other jobs. Pure rules, no randomness. Every change to the
   case is a spoken step, so a player can always see why they failed.
 - `js/levels/index.js`: the settings and their jobs. A setting is one room and cast,
@@ -25,7 +27,8 @@ detective work through your scene tense and funny?
   written down as its `aha`. If a new job has no new `aha`, it is not a new job.
 - `js/levels/pell.js`: the cast and every clue the study can hold.
 - `js/art.js`: the room, drawn as a linoprint. Teal is the room, cream is
-  evidence, marmalade is anything you tampered with, and red is the detective.
+  evidence, marmalade is anything you tampered with, lilac is
+  evidence that only reacts to other things, and red is the detective.
 - `js/lino.js`: turns clean shapes into hand-cut ones: uneven edges, gouge marks.
 - `js/game.js`: the screens and controls.
 

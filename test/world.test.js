@@ -25,14 +25,14 @@ const all = Object.fromEntries(storms.map(l => [l.id, explore(l)]));
 const wins = id => all[id].filter(a => a.r.won);
 const level = id => storms.find(l => l.id === id);
 const won = (id, ...m) => retell(level(id), replay(level(id), m).world).won;
-if (process.env.SHOW) for (const l of storms) console.log(l.id, wins(l.id).length, '/', all[l.id].length, wins(l.id).map(a => `\n   ${a.r.staged} ${a.moves.join(' ')}`).join(''));
+if (process.env.SHOW) for (const l of storms) console.log(l.id, wins(l.id).length, '/', all[l.id].length, wins(l.id).map(a => `\n   ${a.r.staged} ${a.moves.join(' ')}`).join(''), l.secrets.map(x => { const h = all[l.id].filter(a => a.r.secret === x.id); return `\n   ${x.id} x${h.length}: ${h[0]?.moves.join(' ')}`; }).join(''));
 
 for (const l of storms) test(`${l.id}: winnable flawlessly but rarely, and needs almost every action`, () => {
   assert.ok(wins(l.id).some(a => a.r.staged === 0));
   assert.ok(wins(l.id).length / all[l.id].length < 0.03, `${wins(l.id).length} of ${all[l.id].length}`);
   assert.ok(wins(l.id).every(a => a.moves.length >= l.actions - 1));
   assert.ok(all[l.id].every(a => a.r.steps.every(s => s.text && !/undefined|null|NaN/.test(s.text))));
-  assert.ok(all[l.id].every(a => a.r.won || a.r.breaker >= 0));
+  assert.ok(all[l.id].every(a => a.r.won || a.r.secret || a.r.breaker >= 0));
 });
 test('one long wait equals several short ones', () => {
   for (const l of storms) for (const n of [2, 3])
@@ -56,4 +56,15 @@ test('dryroom: reopen to rinse, slam to silence, and only then relight', () => {
   assert.ok(won('dryroom', 'window.close', 'window.open', 'window.slam', 'candle.light', 'clock.wait2', 'candle.snuff'));
   assert.ok(!won('dryroom', 'window.slam', 'candle.light', 'clock.wait2', 'candle.snuff'));
   assert.ok(!won('dryroom', 'window.close', 'window.open', 'window.close', 'candle.light', 'clock.wait2', 'candle.snuff'));
+});
+test('three jobs can be won in two different ways', () => {
+  assert.ok(won('storm', 'trophy.curtain', 'clock.wait2', 'window.open', 'rug.stamp'));
+  assert.ok(won('witness', 'trophy.curtain', 'clock.wait2', 'parrot.hall', 'window.open', 'parrot.back'));
+  assert.ok(won('oldnews', 'trophy.curtain', 'window.open', 'rug.stamp', 'window.close', 'clock.wait2'));
+});
+for (const l of storms) test(`${l.id}: every secret can be found, and none by doing nothing`, () => {
+  assert.ok(l.actions >= 5 && l.actions <= 7);
+  const got = new Set(all[l.id].map(a => a.r.secret).filter(Boolean));
+  assert.deepEqual([...got].sort(), l.secrets.map(s => s.id).sort());
+  assert.ok(!retell(l, begin(l)).secret);
 });

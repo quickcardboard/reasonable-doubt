@@ -5,7 +5,9 @@
 export const clock = m => `${Math.floor(m / 60)}:${String(m % 60).padStart(2, '0')}`;
 
 const rinse = (w, note) => {
-  if (w.trophy.cream && w.trophy.at === 'sill') { w.trophy.cream = false; note('The rain rinses the hand cream off the award.'); }
+  const t = w.trophy;
+  if (t.cream && t.at === 'sill') { t.cream = false; note('The rain rinses the hand cream off the award.'); }
+  if (t.curtain) { t.curtain = false; note('The rain rinses the hand cream out of the curtain.'); }
 };
 const hear = (w, note, noise, why) => {
   if (w.parrot.hall || w.parrot.says === noise) return;
@@ -71,13 +73,17 @@ export const items = {
       { id: 'back', label: 'Bring it back in', when: w => w.parrot.hall, do: (w, note) => { w.parrot.hall = false; note(`The parrot is back. It says “${w.parrot.says}”`); } }],
     on: { thunder: (w, note) => hear(w, note, 'Boom!', 'Thunder.'), bang: (w, note) => hear(w, note, 'Bang!', ''),
       time: (w, note) => { if (w.parrot.hall && w.parrot.says !== 'Tra la la!') { w.parrot.says = 'Tra la la!'; note('Out in the hall, Odette hums some opera. The parrot joins in.'); } } } },
-  trophy: { name: 'The murder weapon', start: { cream: true, at: 'floor', curtain: false }, about: 'A marmalade award, smeared with Odette’s orange blossom hand cream. You have nothing to wipe it with but the curtain.',
-    look: s => (s.at === 'sill' ? 'sill' : '') + (s.cream ? 'cream' : 'clean') + (s.curtain ? 'curtain' : ''),
+  trophy: { name: 'The murder weapon', start: { cream: true, at: 'floor', curtain: false, struck: false }, about: w => 'A marmalade award, solid metal' + (w.trophy.cream ? ', smeared with Odette’s orange blossom hand cream. You have nothing to wipe it with but the curtain.' : '. The hand cream is off it.'),
+    look: s => (s.at === 'sill' ? 'sill' : '') + (s.struck ? 'burnt' : s.cream ? 'cream' : 'clean') + (s.curtain ? 'curtain' : ''),
     verbs: [
       { id: 'sill', label: 'Put it on the windowsill', when: w => w.trophy.at === 'floor', do: (w, note) => { w.trophy.at = 'sill'; note('The award is on the windowsill.'); if (w.window.open) rinse(w, note); } },
       { id: 'floor', label: 'Put it back on the floor', when: w => w.trophy.at === 'sill', do: (w, note) => { w.trophy.at = 'floor'; note('The award is back by the body.'); } },
-      { id: 'curtain', label: 'Wipe it on the curtain', when: w => w.trophy.cream, do: (w, note) => { w.trophy.cream = false; w.trophy.curtain = true; note('The award is clean. The curtain now smells of orange blossom.'); } }],
-    on: { rain: rinse } },
+      { id: 'curtain', label: 'Wipe it on the curtain', when: w => w.trophy.cream, do: (w, note) => { w.trophy.cream = false; w.trophy.curtain = true; note('The award is clean. The curtain now smells of orange blossom.'); if (w.window.open) rinse(w, note); } }],
+    on: { rain: rinse, time: (w, note) => {
+      if (w.trophy.at !== 'sill' || !w.window.open || w.trophy.struck) return;
+      Object.assign(w.trophy, { struck: true, cream: false });
+      note('Lightning strikes the award. It is a slightly different shape now.');
+    } } },
 };
 
 // Only the items a level uses are in its world, so only they react.
@@ -87,6 +93,8 @@ export const about = (level, w, id) => {
   const a = level.about?.[id] || items[id].about;
   return typeof a === 'function' ? a(w, level) : a;
 };
+// Nothing you can do to it yourself, but it still reacts to other things.
+export const indirect = (level, w, id) => !!items[id].on && !verbs(level, w, id).length;
 export const cost = move => { const [id, verb] = move.split('.'); return items[id].verbs.find(v => v.id === verb).cost || 1; };
 
 export const begin = level => Object.fromEntries(level.items.map(id => [id, { ...items[id].start, ...level.start?.[id] }]));
@@ -107,7 +115,7 @@ export const replay = (level, moves) => moves.reduce((r, m) => act(level, r.worl
 export const looks = w => Object.fromEntries(Object.keys(w).map(id => [id, items[id].look(w[id])]));
 
 // Crumb retells the evening in order. A level's story calls say() for each step
-// and returns a verdict. If that is not the target, the last thing she said is
+// and returns a verdict, or 'secret:id' for another story that also holds together. If that is not the target, the last thing she said is
 // what broke the story. Small oddities do not stop her, but she counts them.
 export function retell(level, w) {
   const steps = [], points = Object.fromEntries(level.suspects.map(s => [s.id, 0])), cleared = [];
@@ -128,6 +136,6 @@ export function retell(level, w) {
     verdict = level.story(w, say, out);
     if (level.stagedLimit && doubt >= level.stagedLimit) verdict = verdict === level.target ? 'staged' : verdict;
   }
-  const won = verdict === level.target;
-  return { steps, verdict, staged: doubt, framed: false, won, breaker: won ? -1 : steps.length - 1 };
+  const won = verdict === level.target, secret = verdict.startsWith('secret:') ? verdict.slice(7) : null;
+  return { steps, verdict, staged: doubt, framed: false, won, secret, breaker: won || secret ? -1 : steps.length - 1 };
 }
