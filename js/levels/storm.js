@@ -36,8 +36,8 @@ export const storms = [
     without: ['parrot.hall', 'window.slam'],
     furniture: { phone: null, ashtray: null },
     secrets: [
-      { id: 'truth', title: 'The truth', hint: 'Hide nothing. Crumb can solve this one herself, if she knows what time it happened.', text: 'Crumb solves the crime, because you let her. Odette is led away, still humming. It is the only honest night’s work you have ever done, and it pays nothing.' },
-      { id: 'god', title: 'An act of God', hint: 'It is not wise to leave metal in an open window during a storm. Not for long, anyway.', text: 'Septimus was holding his award up to admire it, Crumb decides, when the heavens disagreed. Nobody is arrested. Odette pays half, and starts going to church.' },
+      { id: 'truth', title: 'The truth', text: 'Crumb solves the crime, because you let her. Odette is led away, still humming. It is the only honest night’s work you have ever done, and it pays nothing.' },
+      { id: 'god', title: 'An act of God', text: 'Septimus was holding his award up to admire it, Crumb decides, when the heavens disagreed. Nobody is arrested. Odette pays half, and starts going to church.' },
     ],
     story(w, say, out) {
       if (w.trophy.struck) {
@@ -85,8 +85,8 @@ export const storms = [
     about: { parrot: 'It repeats the last loud thing it heard. Odette is out in the hall, humming.' },
     furniture: { phone: null, ashtray: null, diary: 'victor' },
     secrets: [
-      { id: 'flown', title: 'A flight risk', hint: 'What would you think, if the witness left by the window?', text: 'The parrot is wanted in four counties. It is still in the hall. Nobody thinks to look there, and Odette pays you to keep quiet.' },
-      { id: 'encore', title: 'An encore', hint: 'The parrot is a quick study, given time in the right company.', text: 'Odette is convicted by her own humming, performed by a parrot. The reviews are excellent. There is no fee.' },
+      { id: 'flown', title: 'A flight risk', text: 'The parrot is wanted in four counties. It is still in the hall. Nobody thinks to look there, and Odette pays you to keep quiet.' },
+      { id: 'encore', title: 'An encore', text: 'Odette is convicted by her own humming, performed by a parrot. The reviews are excellent. There is no fee.' },
     ],
     story(w, say, out) {
       if (w.trophy.struck) { struck(say); return 'nobody'; }
@@ -122,8 +122,8 @@ export const storms = [
     without: ['window.slam'],
     furniture: { ashtray: null },
     secrets: [
-      { id: 'slip', title: 'An accident at home', hint: 'Perhaps nobody came in at all. Perhaps it was the rug.', text: 'Rupert’s death is blamed on soft furnishings. Odette pays half, and the rug is taken away for everyone’s safety.' },
-      { id: 'boots', title: 'If the boot fits', hint: 'Bram is at the pub. So who is in his boots?', text: 'You are arrested in Bram’s boots, which are two sizes too big. You do not get far.' },
+      { id: 'slip', title: 'An accident at home', text: 'Rupert’s death is blamed on soft furnishings. Odette pays half, and the rug is taken away for everyone’s safety.' },
+      { id: 'boots', title: 'If the boot fits', text: 'You are arrested in Bram’s boots, which are two sizes too big. You do not get far.' },
     ],
     story(w, say, out) {
       if (w.trophy.struck) { struck(say); return 'nobody'; }
@@ -168,8 +168,8 @@ export const storms = [
       parrot: 'It repeats the last loud thing it heard, which was thunder.' },
     furniture: { phone: null, ashtray: null, diary: 'victor', trophy: 'clean' },
     secrets: [
-      { id: 'jailbreak', title: 'A jailbreak', hint: 'Odette’s plan was not hopeless. It only needed to look less fresh.', text: 'It turns out Bram escaped hours ago, and had the worst possible luck. Odette was right all along, and is unbearable about it.' },
-      { id: 'inside', title: 'An inside job', hint: 'If nobody could have come in, and nobody had, then who is left?', text: 'You hid the storm perfectly, and forgot to leave a murderer. Crumb follows the humming. There is no fee.' },
+      { id: 'jailbreak', title: 'A jailbreak', text: 'It turns out Bram escaped hours ago, and had the worst possible luck. Odette was right all along, and is unbearable about it.' },
+      { id: 'inside', title: 'An inside job', text: 'You hid the storm perfectly, and forgot to leave a murderer. Crumb follows the humming. There is no fee.' },
     ],
     story(w, say, out) {
       if (!out) { burning(say); return 'nobody'; }

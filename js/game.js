@@ -86,7 +86,7 @@ function drawRoom() {
     const [x, y] = pin(a, scene[a]), tx = cardX(level.suspects.findIndex(p => p.id === t)) + 54;
     return `<path class="string ${s === now ? '' : 'old'}" d="M${x} ${y}Q${(x + tx) / 2 + 12} ${(y + 93) / 2 + 16} ${tx} 93"/>`;
   }))).join('');
-  $('room').setAttribute('viewBox', state.mode === 'menu' ? '0 236 360 204' : '0 0 360 440');
+  $('room').setAttribute('viewBox', state.mode === 'menu' ? '0 236 360 204' : state.mode === 'brief' ? '0 100 360 340' : '0 0 360 440');
   $('live').innerHTML =
     level.suspects.map((s, i) => {
       const n = steps.at(-1)?.points[s.id] || 0;
@@ -138,7 +138,6 @@ function panel() {
     return `${result.secret ? '<strong>Secret ending</strong>' : ''}<div class="top"><h2>${title}</h2></div><p>${text}</p>${meter(result.staged)}
       ${result.breaker >= 0 ? `<ul class="log"><li class="broke">Where it went wrong: “${result.steps[result.breaker].text}”</li></ul>` : ''}
       <div class="row">${result.won && levels[state.job + 1] ? button('job ' + (state.job + 1), 'Next job', 'go') : ''}${button('rework', result.won || result.secret ? 'Try another way' : 'Fix the scene', result.won ? '' : 'go')}${result.won ? button('menu', 'All jobs', 'x') : button('reset', 'Start over')}</div>
-      ${endingList()}
       <details><summary>Crumb’s full reasoning</summary><ol>${result.steps.map(s =>
         `<li>${s.text}${s.stage ? ` <strong>Staged +${s.stage}</strong>` : ''}</li>`).join('')}</ol></details>`;
   }
@@ -171,13 +170,11 @@ function panel() {
     <div class="row">${button('menu', 'All jobs', 'x')}${button('brief', 'Read the brief', 'x')}${same() ? '' : button('reset', 'Reset the room', 'x')}</div>`;
 }
 
-// Every ending of this job. Hints for the secret ones only appear once the job is done.
-function endingList() {
-  if (!level.secrets) return '';
-  const done = saved.done.includes(level.id);
-  return `<h3>${found(level)} of ${level.secrets.length + 1} endings</h3><ul class="ends">
-    <li class="${done ? 'got' : ''}">${done ? 'The job, as asked' : 'Do the job as asked'}</li>${level.secrets.map(s => foundSecret(level, s)
-      ? `<li class="got">${s.title}</li>` : `<li>${done ? s.hint : 'A secret'}</li>`).join('')}</ul>`;
+// The titles of this job's endings: always on screen, always the same, as clues.
+function endings() {
+  if (state.mode === 'menu' || !level.secrets) return '';
+  const item = (title, got) => `<li class="${got ? 'got' : ''}"${got ? ' aria-label="' + title + ', found"' : ''}>${title}</li>`;
+  return `<ul aria-label="Endings to find">${item('The job', saved.done.includes(level.id))}${level.secrets.map(s => item(s.title, foundSecret(level, s))).join('')}</ul>`;
 }
 
 const left = () => level.world ? level.actions - state.moves.reduce((n, m) => n + cost(m), 0) : budget(level, state.scene).actions;
@@ -207,6 +204,7 @@ function render() {
   if (state.mode === 'verdict' && result.secret) remember('secrets', `${level.id}.${result.secret}`);
   drawRoom();
   $('panel').innerHTML = panel();
+  $('ends').innerHTML = endings();
   // The detective keeps talking on their own; Next only hurries them along.
   if (state.mode === 'probe')
     timer = setTimeout(actions.next, 1800 + result.steps[state.step].text.length * 45);
