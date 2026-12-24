@@ -15,9 +15,49 @@ const hear = (w, note, noise, why) => {
   note(`${why} The parrot says “${noise}”`.trim());
 };
 const storm = ['gust', 'rain', 'thunder'];
+const print = (w, who) => { w.flour.tracks = [...new Set([...w.flour.tracks, who])].sort(); };
+// The cat always takes the same way across the kitchen: past the body.
+const cross = (w, note) => { if (w.flour.spilled) { print(w, 'paws'); note('She leaves paw prints in the flour.'); } };
 
 // about: the item's behaviour, always shown. verbs: what you can do. on: how it reacts.
 export const items = {
+  // The kitchen
+  flour: { name: 'Flour', start: { spilled: false, tracks: [] },
+    about: w => w.flour.spilled ? 'It is all over the floor, around the body. It shows the prints of anyone who crosses it.' : 'A large bag of it. If it were on the floor, it would show the prints of anyone who crossed it.',
+    look: s => (s.spilled ? 'spilt' : 'bag') + s.tracks.join(''),
+    verbs: [
+      { id: 'spill', label: 'Knock it over', when: w => !w.flour.spilled, do: (w, note) => { w.flour.spilled = true; note('Flour goes all over the floor.'); } },
+      { id: 'boots', label: 'Walk Bram’s boots through it', when: w => w.flour.spilled && !w.flour.tracks.includes('boots'), do: (w, note) => { print(w, 'boots'); note('There are large boot prints in the flour.'); } },
+      { id: 'shoes', label: 'Walk Odette’s shoes through it', when: w => w.flour.spilled && !w.flour.tracks.includes('shoes'), do: (w, note) => { print(w, 'shoes'); note('There are elegant shoe prints in the flour.'); } },
+      { id: 'sweep', label: 'Sweep it up, prints and all', when: w => w.flour.spilled, do: (w, note) => { w.flour = { spilled: false, tracks: [] }; note('The floor is clean. There is plenty more flour in the bag.'); } }] },
+  stove: { name: 'Stove', start: { lit: false }, about: w => w.stove.lit ? 'It is hot. It will warm anything you put on it.' : 'It is cold. Once lit, it will warm anything on top of it.',
+    look: s => s.lit ? 'lit' : 'cold',
+    verbs: [{ id: 'light', label: 'Light it', when: w => !w.stove.lit, do: (w, note, emit) => { w.stove.lit = true; note('The stove is hot.'); emit('heat'); } }] },
+  door: { name: 'Garden door', start: { open: false }, about: 'It leads to the garden. The cat goes out whenever it opens.',
+    look: s => s.open ? 'open' : 'shut',
+    verbs: [
+      { id: 'open', label: 'Open it', when: w => !w.door.open, do: (w, note, emit) => { w.door.open = true; note('The garden door is open.'); emit('door'); } },
+      { id: 'close', label: 'Close it', when: w => w.door.open, do: (w, note) => { w.door.open = false; note('The garden door is shut.'); } }] },
+  salmon: { name: 'Murder weapon', start: { state: 'frozen', at: 'floor' },
+    about: w => ({ frozen: 'A frozen salmon, with Odette’s hand print in the ice. If it got warm, the print would melt.', thawed: 'A warm salmon. The hand print has melted.', eaten: 'Only bones are left.' })[w.salmon.state],
+    look: s => `${s.at}-${s.state}`,
+    verbs: [
+      { id: 'stove', label: 'Put it on the stove', when: w => w.salmon.at === 'floor', do: (w, note, emit) => { w.salmon.at = 'stove'; note('The salmon is on the stove.'); if (w.stove.lit) emit('heat'); } },
+      { id: 'floor', label: 'Put it back on the floor', when: w => w.salmon.at === 'stove' && w.salmon.state !== 'eaten', do: (w, note) => { w.salmon.at = 'floor'; note('The salmon is back by the body.'); } }],
+    on: { heat: (w, note, emit) => {
+      if (w.salmon.at !== 'stove' || w.salmon.state !== 'frozen') return;
+      w.salmon.state = 'thawed'; note('The salmon thaws. The hand print melts away.'); emit('fish');
+    } } },
+  cat: { name: 'Duchess', start: { at: 'basket' }, verbs: [],
+    about: (w, level) => ({ out: 'She is out in the garden, being innocent.', stove: 'She is full of salmon, and very pleased with herself.' })[w.cat.at]
+      || `Fast asleep. Nobody can tell her what to do. But she cannot resist the smell of warm fish${level.items.includes('door') ? ', and she goes out whenever the door opens' : ''}.`,
+    look: s => s.at,
+    on: {
+      fish: (w, note) => { if (w.cat.at !== 'basket') return; w.cat.at = 'stove'; w.salmon.state = 'eaten'; note('The cat smells fish. She walks over and eats it all.'); cross(w, note); },
+      door: (w, note) => { if (w.cat.at === 'out') return; w.cat.at = 'out'; note('The cat runs out into the garden.'); cross(w, note); },
+    } },
+
+  // The study
   clock: { name: 'Wall clock', start: { time: 525 }, about: (w, level) => `The cocoa arrives at ${clock(level.found)}. Be gone by then.`,
     look: s => 'n' + s.time,
     verbs: [1, 2, 3].map(n => ({ id: n > 1 ? 'wait' + n : 'wait', cost: n,
@@ -87,7 +127,7 @@ export const items = {
 };
 
 // Only the items a level uses are in its world, so only they react.
-export const verbs = (level, w, id) => w.clock.time >= level.found ? []
+export const verbs = (level, w, id) => w.clock?.time >= level.found ? []
   : items[id].verbs.filter(v => !level.without?.includes(`${id}.${v.id}`) && (!v.when || v.when(w, level)));
 export const about = (level, w, id) => {
   const a = level.about?.[id] || items[id].about;
@@ -127,12 +167,12 @@ export function retell(level, w) {
     steps.push({ text, at: [at], to, stage, clear, points: { ...points }, cleared: [...cleared], staged: doubt });
   };
   let verdict;
-  if (w.clock.time >= level.found) {
+  if (w.clock?.time >= level.found) {
     say(`It is ${clock(level.found)}. The cocoa has arrived, and so have I. And who might you be?`, 'clock');
     verdict = 'caught';
   } else {
     // When the candle went out, which is how Crumb tells the time of death.
-    const out = w.candle.lit ? null : level.litAt + w.candle.burnt * 15;
+    const out = !w.candle || w.candle.lit ? null : level.litAt + w.candle.burnt * 15;
     verdict = level.story(w, say, out);
     if (level.stagedLimit && doubt >= level.stagedLimit) verdict = verdict === level.target ? 'staged' : verdict;
   }

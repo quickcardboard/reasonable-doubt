@@ -1,4 +1,7 @@
-:root{color-scheme:dark;--deep:#071f22;--paper:#fff1d8;--ink:#071f22;--orange:#ff9a1f;--red:#ff5340;--stone:#aea592}
+/* A room sets its own hues (k darkest to pale lightest). Everything that carries meaning stays the same. */
+body{--k:#071f22;--d:#0b3133;--t:#0f4a4b;--l:#1f6d69;--h:#5fa396;--pale:#9cc7b8;--furniture:#3f8a80;--deep:var(--k);--ink:var(--k)}
+body[data-room=kitchen]{--k:#0a1530;--d:#14234a;--t:#1d3469;--l:#2f5096;--h:#7fa0d6;--pale:#b4c8ea;--furniture:#5c80c0}
+:root{color-scheme:dark;--paper:#fff1d8;--orange:#ff9a1f;--red:#ff5340;--stone:#aea592}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%;margin:0}
 body{background:var(--deep);color:var(--paper);font:16px/1.4 Jost,system-ui,sans-serif;overflow-x:clip}
@@ -52,7 +55,7 @@ ul,ol{margin:8px 0;padding-left:20px}li{margin:5px 0}
 .say{font-size:16px;line-height:1.3;font-weight:700;min-height:84px}
 /* room */
 .obj{cursor:pointer;color:var(--paper)}
-.idle{color:#3f8a80}
+.idle{color:var(--furniture)}
 .obj.indirect{color:var(--stone)}
 .obj.touched{color:var(--orange)}
 .glint{display:none}.touched.usable .glint,.touched.indirect .glint{display:inline}
@@ -69,6 +72,34 @@ ul,ol{margin:8px 0;padding-left:20px}li{margin:5px 0}
 .string{fill:none;stroke:var(--red);stroke-width:2.5;stroke-linecap:round;stroke-dasharray:500;animation:draw .7s ease-out both}
 .string.old{animation:none;opacity:.55}
 @keyframes draw{from{stroke-dashoffset:500}to{stroke-dashoffset:0}}
-@media(prefers-reduced-motion:reduce){.string{animation:none}}
+/* life */
+.body,.flame,.snooze,.leg,.hop{transform-box:fill-box}
+.fresh .body{transform-origin:50% 100%;animation:pop .45s ease-out}
+.flame{transform-origin:50% 100%;animation:flicker .7s ease-in-out infinite alternate}
+.snooze{transform-origin:50% 100%;animation:breathe 1.8s ease-in-out infinite alternate}
+.zzz{font:400 13px Limelight,Georgia,serif;fill:var(--h);animation:doze 3.6s linear infinite}.zzz.two{animation-delay:-1.8s;font-size:17px}
+.walker{animation:to-stove 1.7s linear both}.walker.to-out{animation-name:to-out}
+.leg{transform-origin:50% 0;animation:step .16s linear infinite alternate}.leg.odd{animation-direction:alternate-reverse}
+.fresh .paw{animation:show .01s calc(.45s + var(--i)*.15s) both}.fresh.away .paw{animation-delay:calc(1.2s - var(--i)*.14s)}
+.fresh .sitter{animation:show .01s 1.65s both}
+.fresh .glint{animation:show .01s 1.7s both}
+.puff circle{transform-box:fill-box;transform-origin:50% 50%;animation:puff .8s calc(var(--i)*.05s) ease-out both}
+.puppet{transform:translate(180px,520px);transition:transform .55s cubic-bezier(.3,1.3,.5,1)}
+.puppet:not(.on){transform:translate(180px,520px)!important}
+.hop{transform-origin:50% 100%;animation:hop .55s ease-out}.no .hop{animation:shake .7s .3s ease-in-out}
+.bars{animation:drop .5s .25s cubic-bezier(.5,0,.8,1.5) both}
+@keyframes pop{0%{transform:scale(1.08,.88)}45%{transform:scale(.96,1.07)}100%{transform:none}}
+@keyframes flicker{to{transform:scale(.9,1.12) skewX(-3deg)}}
+@keyframes breathe{to{transform:scale(1.02,1.09)}}
+@keyframes doze{0%{opacity:0;transform:translate(4px,6px)}30%{opacity:1}100%{opacity:0;transform:translate(-8px,-16px)}}
+@keyframes to-stove{0%{transform:translate(160px,340px)}18%{transform:translate(108px,358px)}80%{transform:translate(270px,360px)}96%{transform:translate(316px,384px);opacity:1}100%{transform:translate(316px,384px);opacity:0}}
+@keyframes to-out{0%{transform:translate(170px,340px)}25%{transform:translate(262px,360px)}80%{transform:translate(110px,358px)}97%{transform:translate(50px,326px);opacity:1}100%{transform:translate(50px,326px);opacity:0}}
+@keyframes step{from{transform:rotate(-22deg)}to{transform:rotate(22deg)}}
+@keyframes show{from{opacity:0}to{opacity:1}}
+@keyframes puff{from{opacity:.9;transform:scale(.3)}to{opacity:0;transform:scale(2.2)}}
+@keyframes hop{0%{transform:rotate(-7deg)}35%{transform:translateY(-12px) rotate(6deg)}70%{transform:rotate(-3deg)}100%{transform:none}}
+@keyframes shake{20%,60%{transform:rotate(-9deg)}40%,80%{transform:rotate(9deg)}}
+@keyframes drop{from{transform:translateY(-110px)}to{transform:none}}
+@media(prefers-reduced-motion:reduce){*,*::before{animation:none!important;transition:none!important}.walker,.puff,.zzz{display:none}}
 
 @media(min-width:860px){main{max-width:1000px;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)}header{grid-column:1/-1}#room{height:100%}}

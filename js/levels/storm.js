@@ -36,7 +36,7 @@ export const storms = [
     without: ['parrot.hall', 'window.slam'],
     furniture: { phone: null, ashtray: null },
     secrets: [
-      { id: 'truth', title: 'The truth', text: 'Crumb solves the crime, because you let her. Odette is led away, still humming. It is the only honest night’s work you have ever done, and it pays nothing.' },
+      { id: 'truth', jail: ['odette'], title: 'The truth', text: 'Crumb solves the crime, because you let her. Odette is led away, still humming. It is the only honest night’s work you have ever done, and it pays nothing.' },
       { id: 'god', title: 'An act of God', text: 'Septimus was holding his award up to admire it, Crumb decides, when the heavens disagreed. Nobody is arrested. Odette pays half, and starts going to church.' },
     ],
     story(w, say, out) {
@@ -86,7 +86,7 @@ export const storms = [
     furniture: { phone: null, ashtray: null, diary: 'victor' },
     secrets: [
       { id: 'flown', title: 'A flight risk', text: 'The parrot is wanted in four counties. It is still in the hall. Nobody thinks to look there, and Odette pays you to keep quiet.' },
-      { id: 'encore', title: 'An encore', text: 'Odette is convicted by her own humming, performed by a parrot. The reviews are excellent. There is no fee.' },
+      { id: 'encore', jail: ['odette'], title: 'An encore', text: 'Odette is convicted by her own humming, performed by a parrot. The reviews are excellent. There is no fee.' },
     ],
     story(w, say, out) {
       if (w.trophy.struck) { struck(say); return 'nobody'; }
@@ -123,7 +123,7 @@ export const storms = [
     furniture: { ashtray: null },
     secrets: [
       { id: 'slip', title: 'An accident at home', text: 'Rupert’s death is blamed on soft furnishings. Odette pays half, and the rug is taken away for everyone’s safety.' },
-      { id: 'boots', title: 'If the boot fits', text: 'You are arrested in Bram’s boots, which are two sizes too big. You do not get far.' },
+      { id: 'boots', title: 'Wrong size', text: 'You are arrested in Bram’s boots, which are two sizes too big. You do not get far.' },
     ],
     story(w, say, out) {
       if (w.trophy.struck) { struck(say); return 'nobody'; }
@@ -168,8 +168,8 @@ export const storms = [
       parrot: 'It repeats the last loud thing it heard, which was thunder.' },
     furniture: { phone: null, ashtray: null, diary: 'victor', trophy: 'clean' },
     secrets: [
-      { id: 'jailbreak', title: 'A jailbreak', text: 'It turns out Bram escaped hours ago, and had the worst possible luck. Odette was right all along, and is unbearable about it.' },
-      { id: 'inside', title: 'An inside job', text: 'You hid the storm perfectly, and forgot to leave a murderer. Crumb follows the humming. There is no fee.' },
+      { id: 'jailbreak', jail: ['bram'], title: 'A jailbreak', text: 'It turns out Bram escaped hours ago, and had the worst possible luck. Odette was right all along, and is unbearable about it.' },
+      { id: 'inside', jail: ['odette'], title: 'An inside job', text: 'You hid the storm perfectly, and forgot to leave a murderer. Crumb follows the humming. There is no fee.' },
     ],
     story(w, say, out) {
       if (!out) { burning(say); return 'nobody'; }

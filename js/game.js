@@ -1,7 +1,7 @@
 import settings from './levels/index.js';
 import { budget, initial, investigate, rulesFor } from './engine.js';
 import { about, clock, cost, indirect, items, looks, replay, retell, verbs } from './world.js';
-import { backdrop, crumb, hit, idle, objects, pin, portrait, tear, victim } from './art.js';
+import { bars, crumb, hit, idle, objects, pin, portrait, puff, puppet, rooms, tear, victim, walker } from './art.js';
 
 const $ = id => document.getElementById(id);
 const cardX = i => 9 + i * 117;
@@ -32,7 +32,7 @@ const keyRules = () => rules().filter(r => level.key.includes(r[0]));
 
 const actions = {
   menu: () => set({ mode: 'menu', view: null, setting: settings.findIndex(s => s.jobs.includes(level)) }),
-  setting: n => set({ setting: +n }),
+  setting: n => { level = settings[+n].jobs[0]; set({ setting: +n, job: levels.indexOf(level), ...fresh() }); },
   job: n => { level = levels[+n]; set({ mode: 'brief', job: +n, ...fresh() }); },
   start: () => set({ mode: 'stage', view: null }),
   // One step back: a verdict or a brief goes to the menu, the room to its brief.
@@ -74,12 +74,50 @@ const tally = () => {
   return `<span class="tally">${n} action${n === 1 ? '' : 's'}${level.bag ? `<br>Bag: ${budget(level, state.scene).bag} free` : ''}</span>`;
 };
 
+// What the last drawing showed, so that only new changes are animated.
+let last = {};
+function freshly(scene) {
+  const n = level.world ? state.moves.length : 0, live = state.mode === 'stage';
+  const same = last.level === level && live && (!level.world || n > last.n);
+  const ids = same ? Object.keys(scene).filter(id => scene[id] !== last.scene[id]) : [];
+  last = { level, n, scene };
+  return ids;
+}
+
+// Crumb tells her story with paper puppets: whoever she suspects hops over to
+// the clue. When she suspects nobody, she goes to look for herself.
+function drawPuppets(now, scene) {
+  const cast = ['crumb', ...level.suspects.map(s => s.id)], key = cast.join();
+  const box = $('puppets');
+  if (box.dataset.cast !== key) {
+    box.dataset.cast = key;
+    box.innerHTML = cast.map(id => `<g class="puppet" data-id="${id}">${puppet(id)}</g>`).join('');
+  }
+  const on = now ? now.clear ? [now.clear] : now.to.length ? now.to : ['crumb'] : [];
+  for (const el of box.children) {
+    const i = on.indexOf(el.dataset.id);
+    el.classList.toggle('on', i >= 0);
+    el.classList.toggle('no', i >= 0 && !!now.clear);
+    if (i < 0) continue;
+    const [x, y] = pin(now.at[0], scene[now.at[0]]);
+    el.style.transform = `translate(${Math.min(325, Math.max(35, x + (x < 180 ? 52 : -52) * (i ? -1 : 1)))}px,${Math.min(368, Math.max(150, y - 12))}px)`;
+    const hop = el.firstElementChild;
+    hop.style.animation = 'none'; hop.getBoundingClientRect(); hop.style.animation = '';
+  }
+}
+
 function drawRoom() {
   const probing = state.mode === 'probe';
   const steps = probing ? result.steps.slice(0, state.step + 1) : state.mode === 'verdict' ? result.steps : [];
   const now = probing ? steps.at(-1) : null;
   const cleared = steps.at(-1)?.cleared || [];
-  const live = state.mode === 'stage', scene = look();
+  const live = state.mode === 'stage', scene = look(), room = rooms[level.room || 'study'], fresh = freshly(scene);
+  // Who ends up behind bars.
+  const jailed = state.mode !== 'verdict' ? [] : result.secret ? level.secrets.find(s => s.id === result.secret).jail || [] : [result.verdict];
+  if (document.body.dataset.room !== (level.room || 'study')) {
+    document.body.dataset.room = level.room || 'study';
+    $('back').innerHTML = room.backdrop;
+  }
   const thing = id => {
     const { draw } = objects[id];
     const o = level.objects.find(o => o.id === id);
@@ -92,8 +130,8 @@ function drawRoom() {
     const usable = live && (level.world ? left() > 0 && verbs(level, world().world, id).length : o.options.length > 1);
     // Stone grey: only changes when something else happens.
     const react = live && level.world && indirect(level, world().world, id);
-    const cls = (touched ? 'touched ' : '') + (usable ? 'usable ' : '') + (react ? 'indirect ' : '') + (state.view === 'o:' + id && live ? 'sel' : now?.at.includes(id) ? 'look' : '');
-    return `<g class="obj ${cls}" data-do="look ${id}" ${live ? 'tabindex="0" role="button"' : ''} aria-label="${o.name}${touched ? ', changed' : ''}">${draw(scene[id])}
+    const cls = (fresh.includes(id) ? 'fresh ' + (scene.cat === 'out' ? 'away ' : '') : '') + (touched ? 'touched ' : '') + (usable ? 'usable ' : '') + (react ? 'indirect ' : '') + (state.view === 'o:' + id && live ? 'sel' : now?.at.includes(id) ? 'look' : '');
+    return `<g class="obj ${cls}" data-do="look ${id}" ${live ? 'tabindex="0" role="button"' : ''} aria-label="${o.name}${touched ? ', changed' : ''}"><g class="body">${draw(scene[id])}</g>
       <rect class="hit" x="${x}" y="${y}" width="${w}" height="${h}" rx="6"/></g>`;
   };
   const strings = steps.flatMap(s => s.at.flatMap(a => (s.clear ? [s.clear] : s.to).map(t => {
@@ -105,13 +143,14 @@ function drawRoom() {
     level.suspects.map((s, i) => {
       const n = steps.at(-1)?.points[s.id] || 0;
       return `<g class="obj ${state.view === 's:' + s.id && live ? 'sel' : ''}" data-do="who ${s.id}" ${live ? 'tabindex="0" role="button"' : ''} aria-label="${s.full}, ${s.role}">
-        ${portrait(s, cardX(i), part(s.id), cleared.includes(s.id))}
-        <rect x="${cardX(i)}" y="90" width="108" height="6" fill="#071f22"/><rect x="${cardX(i)}" y="90" width="${Math.min(1, n / 9) * 108}" height="6" fill="#ff5340"/>
+        ${portrait(s, cardX(i), part(s.id), cleared.includes(s.id))}${jailed.includes(s.id) ? bars(cardX(i)) : ''}
+        <rect x="${cardX(i)}" y="90" width="108" height="6" fill="var(--k)"/><rect x="${cardX(i)}" y="90" width="${Math.min(1, n / 9) * 108}" height="6" fill="#ff5340"/>
         <rect class="hit" x="${cardX(i)}" y="20" width="108" height="76"/></g>`;
     }).join('') +
-    ['rug'].map(thing).join('') + victim(level.victim) +
-    Object.keys(objects).filter(id => id !== 'rug').map(thing).join('') +
+    room.under.map(thing).join('') + victim(level.victim) + room.over.map(thing).join('') +
+    (fresh.includes('flour') && /^spilt$/.test(scene.flour) ? puff : '') + (fresh.includes('cat') ? `<g class="obj touched">${walker(scene.cat)}</g>` : '') +
     tear + `<g pointer-events="none">${strings}</g>`;
+  drawPuppets(now, scene);
 }
 
 const meter = n => !level.stagedLimit ? '' : `<span class="meter" role="img" aria-label="Looks staged: ${n} of ${level.stagedLimit}">Looks staged ${
@@ -122,8 +161,8 @@ function ending() {
   if (result.secret) { const s = level.secrets.find(s => s.id === result.secret); return [s.title, s.text]; }
   if (result.won) return [result.framed ? 'A frame-up, framed' : result.staged ? `${suspect(v).name} is arrested` : 'A flawless frame-up', level.win.replace('{fee}', money(result))];
   if (v === 'caught') return ['You are arrested', 'You waited for the cocoa. There were biscuits, at least.'];
-  if (level.world && v === 'nobody') return ['Nobody is arrested', `Crumb’s story falls apart, so she stops telling it. ${level.victim} is ruled a marmalade accident.`];
-  if (v === level.client) return ['Your client is arrested', same()
+  if (level.world && v === 'nobody') return ['Nobody is arrested', `Crumb’s story falls apart, so she stops telling it. ${level.victim} is ruled ${level.ruled || 'a marmalade accident'}.`];
+  if (v === level.client) return ['Your client is arrested', level.blown ? level.blown : same()
     ? 'You changed nothing and charged for it. Odette is led away, still humming.'
     : 'Every thread leads back to Odette. A blunder, or a conscience? Either way, there is no fee.'];
   if (v === 'nobody') return ['Nobody is arrested', `Not enough to go on. Crumb wants a strong case against one person, well ahead of anyone else. ${level.victim} is ruled a marmalade accident.`];
@@ -155,7 +194,7 @@ function panel() {
     const [title, text] = ending();
     return `${result.secret ? '<strong>Secret ending</strong>' : ''}<div class="top"><h2>${title}</h2></div><p>${text}</p>${meter(result.staged)}
       ${result.breaker >= 0 ? `<ul class="log"><li class="broke">Where it went wrong: “${result.steps[result.breaker].text}”</li></ul>` : ''}
-      <div class="row">${result.won && levels[state.job + 1] ? button('job ' + (state.job + 1), 'Next job', 'go') : ''}${button('rework', result.won || result.secret ? 'Try another way' : 'Fix the scene', result.won ? '' : 'go')}${button('police', 'Hear it again')}</div>`;
+      <div class="row">${result.won && levels[state.job + 1] ? button('job ' + (state.job + 1), 'Next job', 'go') : ''}${button('rework', result.won || result.secret ? 'Another way' : 'Fix the scene', result.won ? '' : 'go')}${button('police', 'Hear it again')}</div>`;
   }
 
   if (level.world && !state.view?.startsWith('s:')) return worldPanel();
@@ -208,7 +247,7 @@ function worldPanel() {
         return button(`do ${id}.${v.id}`, `<span>${typeof v.label === 'function' ? v.label(w, level) : v.label}</span><small>${ok ? `${n} action${n > 1 ? 's' : ''}` : 'Not enough actions'}</small>`, '', ok ? '' : 'disabled');
       }).join('') || '<p>You cannot change this directly right now.</p>'}</div>`;
   }
-  return `<div class="top"><h2>${clock(w.clock.time)}${w.clock.time >= level.found ? '. The cocoa is here' : ''}</h2>${tally()}</div>
+  return `<div class="top"><h2>${level.heading || clock(w.clock.time) + (w.clock.time >= level.found ? '. The cocoa is here' : '')}</h2>${tally()}</div>
     ${notes.length ? `<ul class="notes">${notes.map(n => `<li>${n}</li>`).join('')}</ul>` : `<p>${level.goal} Tap anything cream.${level.items.some(id => indirect(level, w, id)) ? ' Anything <b class="stone">grey</b> only changes when something else happens.' : ''}</p>`}
     <div class="row">${button('police', 'Call the police', 'go')}${button('undo', 'Undo', '', state.moves.length ? '' : 'disabled')}</div>`;
 }
@@ -243,7 +282,7 @@ document.addEventListener('keydown', e => {
   }
 });
 
-$('room').innerHTML = `<g>${backdrop}</g><g id="live"></g>`;
+$('room').innerHTML = `<g id="back"></g><g id="live"></g><g id="puppets" pointer-events="none"></g>`;
 
 // Survive a live reload of the hosted page; does nothing elsewhere.
 const hot = window.claude?.hot;

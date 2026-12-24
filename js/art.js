@@ -1,9 +1,9 @@
-// The study, as a linoprint. One colour rule:
-//   teal = the room, cream = evidence you can change (nothing else in the room is cream), marmalade = tampered with, red = Crumb.
+// The rooms, as linoprints. One colour rule:
+//   teal or blue = the room, cream = evidence you can change (nothing else in the room is cream), marmalade = tampered with, red = Crumb.
 // Evidence is drawn in currentColor; style.css turns it marmalade once touched.
 import { cut, gouges } from './lino.js';
 
-const E = 'currentColor', K = '#071f22', D = '#0b3133', T = '#0f4a4b', L = '#1f6d69', H = '#5fa396', P = '#fff1d8', S = '#d9b48c', R = '#ff5340';
+const E = 'currentColor', K = 'var(--k)', D = 'var(--d)', T = 'var(--t)', L = 'var(--l)', H = 'var(--h)', B = 'var(--pale)', P = '#fff1d8', S = '#d9b48c', R = '#ff5340';
 const line = (d, c = K, w = 1.6) => `<path d="${d}" stroke="${c}" stroke-width="${w}" fill="none" stroke-linecap="round"/>`;
 const shade = d => `<path d="${d}" fill="${K}" opacity=".2"/>`;
 
@@ -18,7 +18,8 @@ const book = (x, y, w, h, lean = 0) => `<g transform="rotate(${lean} ${x} 197)">
 const drawer = (x, y) => `<rect x="${x}" y="${y}" width="32" height="17" fill="${D}"/>${line(`M${x + 3} ${y + 3}h26v11h-26z`, L, 1)}<circle cx="${x + 16}" cy="${y + 9}" r="2.2" fill="${H}"/>`;
 
 // Plain walls and floor either side, for when the room is narrower than the screen.
-export const backdrop = `<path d="M-900-900h2160v1206H-900z" fill="${T}"/><path d="M-900 303h2160v30H-900z" fill="${D}"/><path d="M-900 331h2160v107H-900z" fill="${K}"/><path d="M-900 437h2160v20H-900z" fill="${P}"/>` + cut(`
+const sides = `<path d="M-900-900h2160v1206H-900z" fill="${T}"/><path d="M-900 303h2160v30H-900z" fill="${D}"/><path d="M-900 331h2160v107H-900z" fill="${K}"/><path d="M-900 437h2160v20H-900z" fill="${P}"/>`;
+const study = sides + cut(`
   <rect x="-5" y="-5" width="370" height="450" fill="${T}"/>
   ${[0, 1, 2, 3, 4].flatMap(r => [-2, -1, 0, 1, 2, 3, 4, 5, 6, 7, 8].map(c => sprig(c * 58 + (r % 2 ? 29 : 0) + 6, 128 + r * 46, (r + c) & 1 ? 1 : -1))).join('')}
   <path d="M100 140L150 128 366 392V445H226L100 234z" fill="${H}" opacity=".24"/>
@@ -36,10 +37,29 @@ export const backdrop = `<path d="M-900-900h2160v1206H-900z" fill="${T}"/><path 
   <path d="M220 197h128v6H220z" fill="${K}"/><path d="M230 203h7q0 12 9 13-14 5-16-13zM338 203h-7q0 12-9 13 14 5 16-13z" fill="${K}"/>${line('M224 199h118', H, 1)}
   ${book(229, 157, 10, 40)}${book(241, 164, 12, 33)}${book(255, 151, 8, 46)}${book(268, 160, 11, 37, 9)}`);
 
+// Delft tiles, a hatch of pans, a table and a chequered floor.
+const tile = (x, y, kind) => kind ? `<path d="M${x + 15} ${y + 24}V${y + 13}" stroke="${L}" stroke-width="1.6" fill="none"/><path d="M${x + 15} ${y + 14}q-7-1-6-8 4 0 6 4 2-4 6-4 1 7-6 8zM${x + 15} ${y + 22}q-6 0-7-6 6 0 7 6zM${x + 15} ${y + 22}q6 0 7-6-6 0-7 6z" fill="${L}"/>`
+  : `<path d="M${x + 15} ${y + 8}l7 7-7 7-7-7z" fill="${L}"/><circle cx="${x + 15}" cy="${y + 15}" r="2.2" fill="${T}"/>`;
+const pan = (x, r, l) => `<path d="M${x - 1.5} 124h3v${l}h-3z" fill="${K}"/><circle cx="${x}" cy="${124 + l + r - 2}" r="${r}" fill="${K}"/>${line(`M${x - r + 5} ${124 + l + r}q1-${r - 5} ${r - 4}-${r - 3}`, H, 1.4)}`;
+const kitchen = sides + cut(`
+  ${Array.from({ length: 7 }, (_, r) => Array.from({ length: 18 }, (_, c) => tile(c * 30 - 90, 100 + r * 30, (r + c) & 1)).join('')).join('')}
+  <path d="M-95 303h550v28H-95z" fill="${D}"/><path d="M-95 300h550v4H-95z" fill="${L}"/>`) +
+  `<path d="${Array.from({ length: 19 }, (_, c) => `M${c * 30 - 90} 100V300`).join('')}${Array.from({ length: 7 }, (_, r) => `M-90 ${100 + r * 30}H450`).join('')}" stroke="${D}" stroke-width="1.4"/>` + cut(`
+  ${[0, 1, 2, 3].map(r => { const y = [331, 350, 375, 406][r], b = [350, 375, 406, 440][r], w = v => 1 + (v - 331) / 90;
+    return [-4, -3, -2, -1, 0, 1, 2, 3].filter(i => (i + r) & 1).map(i => `<path d="M${180 + i * 50 * w(y)} ${y}L${180 + (i + 1) * 50 * w(y)} ${y} ${180 + (i + 1) * 50 * w(b)} ${b} ${180 + i * 50 * w(b)} ${b}z" fill="${D}"/>`).join(''); }).join('')}
+  <path d="M112 121h118v4H112z" fill="${K}"/>`) + cut(pan(128, 13, 14) + pan(160, 17, 20) + pan(192, 11, 12) + pan(216, 9, 18)) + gouges(0, 336, 360, 100, { count: 34, len: 22, fill: D, width: 1.6 }) + cut(`
+  <path d="M104 270h126v9H104z" fill="${K}"/><path d="M112 279h9l-2 66h-6zM213 279h9l-1 66h-6zM121 279h92v9h-92z" fill="${K}"/>${line('M110 273h114M126 284h82', H, 1)}
+  <path d="M278 112h26v112h-26z" fill="${K}"/><path d="M272 214h38v12h-38z" fill="${K}"/>${line('M284 120v88', H, 1.4)}`);
+
 // The torn top edge of the notebook the panel is written on.
 export const tear = cut(`<path d="M-5 437q40-4 80-1t90 0 90-1 110 1v12H-5z" fill="${P}"/>`);
 
 const bust = {
+  cat: `<path d="M8 92q0-22 16-28h20q16 6 16 28z" fill="${K}"/><path d="M14 45L9 14l17 13h16l17-13-5 31q0 21-20 22-20-1-20-22z" fill="${P}"/>
+    <path d="M34 27h8l17-13-5 31q0 21-20 22 7-18 0-40z" fill="${S}"/><path d="M13 21l9 8-6 7zM55 21l-9 8 6 7z" fill="${K}"/>
+    <path d="M19 42q6-6 12-1-5 7-12 1zM37 41q6-5 12 1-7 6-12-1z" fill="${K}"/>${line('M18 38l13 2M50 38l-13 2', K, 2)}<path d="M31 51h6l-3 4z" fill="${R}"/>
+    ${line('M34 55v3q-4 4-7 1M34 58q4 4 7 1M22 52L6 49M22 55L7 58M46 52l16-3M46 55l15 3M30 30v5M34 29v6M38 30v5', K, 1.2)}
+    <path d="M20 65q14 8 28 0v5q-14 7-28 0z" fill="${R}"/><circle cx="34" cy="74" r="3.6" fill="${P}"/>`,
   victor: `<path d="M-2 92q0-20 17-24l13-5h12l13 5q15 4 15 24z" fill="${K}"/><path d="M25 62l9 14 9-14v-8H25z" fill="${S}"/><path d="M34 74l-10-6v12zM34 74l10-6v12z" fill="${R}"/>
     <path d="M17 38q-1-20 17-21 17 1 17 21 0 14-7 22-10 9-20 0-7-8-7-22z" fill="${P}"/><path d="M34 17q17 1 17 21 0 14-7 22-5 5-10 5 6-22 0-48z" fill="${S}"/>
     <path d="M15 40q-5-28 21-29 20-1 18 29-4-5-4-13-13 1-22-7-3 11-10 12z" fill="${K}"/>${line('M24 17q12-6 24 5M22 21q14-4 26 5', H, 1.2)}
@@ -75,12 +95,38 @@ const shards = (x, y) => `<path d="M${x} ${y}l9-11 4 13zM${x + 18} ${y + 2}l5-13
 const hands = { t840: [250, 240], t900: [270, 0], t915: [277, 90], t945: [292, 270], ticking: [280, 200],
   n525: [262, 270], n540: [270, 0], n555: [277, 90], n570: [285, 180], n585: [292, 270] };
 
+const paw = (x, y, a) => `<g transform="translate(${x} ${y}) rotate(${a})"><path d="M-4 3q4-6 8 0 1 5-4 4-5 1-4-4z" fill="${E}"/><circle cx="-5" cy="-2" r="1.8" fill="${E}"/><circle cx="-1.8" cy="-5" r="1.8" fill="${E}"/><circle cx="2" cy="-5" r="1.8" fill="${E}"/><circle cx="5" cy="-2" r="1.8" fill="${E}"/></g>`;
+const heel = (x, y) => `<g transform="translate(${x} ${y}) rotate(80)"><path d="M0-10q5 3 3 12-3 4-6 0-2-9 3-12z" fill="${E}"/><circle cx="0" cy="9" r="2" fill="${E}"/></g>`;
+const fish = `<path d="M0 13Q17-3 41 8L57 0 53 13 58 26 41 18Q17 29 0 13z" fill="${E}"/>${shade('M2 15q18 5 39-1l12-1 5 13-17-8Q17 29 2 15z')}<circle cx="9" cy="11" r="2" fill="${K}"/>${line('M16 7q5 6 0 13M24 9q3 3 0 7M31 10q3 3 0 6M48 8l4 2M49 18l4 2', K, 1.3)}`;
+const basket = `<path d="M124 326h78l-7 21q-32 6-64 0z" fill="${E}"/>${shade('M170 326h32l-7 21q-14 3-26 3z')}${line('M128 333h70M130 340h66M138 328v18M150 328v20M163 328v21M176 328v20M188 328v18', K, 1.2)}`;
+
 // hit: tappable box [x, y, w, h]. pin: where red string attaches.
 const drawn = {
+  door: { hit: [10, 122, 90, 212], draw: s => `<path d="M10 122h90v212H10z" fill="${K}"/>` + (s === 'open'
+    ? `<path d="M18 130h74v202H18z" fill="${D}"/><circle cx="70" cy="160" r="11" fill="${B}"/><path d="M18 262q10-16 22-6 10-14 22-2 12-12 30 4v74H18z" fill="${L}"/><path d="M50 332q-2-30 10-58 8 26 26 58z" fill="${H}"/>${line('M34 270v14M42 290v10M78 276v10', H, 1.4)}<path d="M18 130l24 11v182l-24 9z" fill="${E}"/>${shade('M34 137l8 4v182l-8 3z')}<path d="M23 148l13 5v58l-13-1zM23 224l13 1v78l-13 5z" fill="${K}" opacity=".3"/><circle cx="37" cy="220" r="2.6" fill="${K}"/>`
+    : `<path d="M17 129h76v203H17z" fill="${E}"/>${shade('M84 129h9v203h-9z')}<path d="M27 141h56v64H27z" fill="${K}"/><circle cx="68" cy="159" r="9" fill="${B}"/><path d="M27 205v-14q9-11 17-3 10-10 19 0 9-7 20 2v15z" fill="${L}"/><path d="M53 141h4v64h-4zM27 171h56v4H27z" fill="${E}"/>${line('M27 218h56v44H27zM27 272h56v48H27zM33 224h44M33 278h44', K, 1.5)}<circle cx="84" cy="240" r="3.6" fill="${K}"/>`) },
+  stove: { hit: [236, 226, 112, 112], draw: s => `<path d="M236 226h112v9H236z" fill="${E}"/><path d="M241 235h102v92H241z" fill="${E}"/>${shade('M330 235h13v92h-13zM241 235h102v4H241z')}<path d="M246 327h9v10h-9zM329 327h9v10h-9z" fill="${E}"/>
+     <path d="M250 262h50v50h-50z" fill="${K}"/><path d="M308 262h27v22h-27zM308 290h27v22h-27z" fill="${K}"/>${[256, 274, 292, 310, 328].map(x => `<circle cx="${x}" cy="249" r="4" fill="${K}"/>`).join('')}${line('M254 317h42M312 273h18M312 301h18', K, 2)}${line('M313 273h17M313 301h17', E, 1.4)}` +
+     (s === 'lit' ? `<path class="flame" d="M254 310q-2-14 6-20 0 8 4 9 1-16 11-25-1 12 6 18 2-4 2-8 10 10 8 26z" fill="#ff9a1f"/><path d="M266 310q0-9 7-14 7 6 6 14z" fill="${P}"/>` : line('M256 304h38M256 296h38M256 288h38', D, 2)) },
+  flour: { hit: s => s.startsWith('bag') ? [142, 214, 48, 58] : [104, 350, 170, 32], draw: s => s.startsWith('bag')
+    ? `<path d="M147 270q-5-22 1-42l-2-8 8 3 8-4 8 4 9-4 5 5-2 6q6 20 1 40z" fill="${E}"/>${shade('M172 224l7-5 5 5-2 6q6 20 1 40h-13q6-22 2-46z')}${line('M149 229h33M156 240q10-5 19 0M158 246h16M160 251h12', K, 1.4)}`
+    : `<ellipse cx="180" cy="390" rx="132" ry="40" fill="${P}" opacity=".2"/><path d="M52 384q8-20 44-26 30-10 78-8 60-3 96 10 36 8 42 26-2 24-44 34-44 12-92 9-66 2-104-14-24-12-20-31z" fill="none" stroke="${E}" stroke-width="2.6" stroke-dasharray="26 5 9 6"/>
+      ${[[70, 366], [96, 372], [118, 362], [246, 364], [276, 370], [296, 394], [282, 414], [236, 422], [150, 424], [104, 420], [64, 402], [206, 366]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="1.8" fill="${E}"/>`).join('')}
+      <path d="M140 270q-2-9 4-16l34-12q9 2 9 12 0 12-6 16z" fill="${E}"/><path d="M140 270q-2-9 4-16 6 6 3 16z" fill="${K}"/>${line('M158 254l18-6M160 260l18-5', K, 1.3)}<path d="M112 270q8-9 28-6v6z" fill="${E}"/>${line('M116 276v18M124 278v30M120 300v12', E, 1.8)}` +
+      (s.includes('boots') ? boot(128, 360) + boot(156, 353) + boot(188, 361) + boot(218, 354) : '') + (s.includes('shoes') ? heel(134, 362) + heel(160, 355) + heel(188, 363) + heel(214, 356) : '') +
+      (s.includes('paws') ? [[118, 368, 70], [142, 372, 80], [172, 369, 86], [202, 373, 92], [232, 368, 96], [258, 371, 100]].map(([x, y, a], i) => `<g class="paw" style="--i:${i}">${paw(x, y - (/boots|shoes/.test(s) ? 0 : 6), a)}</g>`).join('') : '') },
+  salmon: { hit: s => s.startsWith('stove') ? [246, 192, 92, 42] : [6, 394, 72, 42], draw: s => {
+    const state = s.split('-')[1];
+    const it = state === 'eaten' ? `<path d="M0 13q6-9 14-8v16Q6 22 0 13z" fill="${E}"/><circle cx="7" cy="12" r="1.8" fill="${K}"/>${line('M14 13h34M21 6v14M28 7v12M35 8v10M41 9v8M48 13l9-9M48 13l9 9', E, 2.6)}`
+      : fish + (state === 'frozen' ? `<path d="M21 17q-1-5 1-6l1-5 2 4 1-6 2 6 3-5 0 6 4-3-2 6q0 7-6 7-5 0-6-4z" fill="${R}"/>` : '') + (state === 'thawed' ? '' : `${line('M-3 1l5 5M4-5l3 7M15-8v7M47-7l-3 7M61 9l-4 2M4 28l3-5M24 32v-6', B, 2)}<path d="M36 23l3 9 3-9zM29 24l2 6 2-6z" fill="${B}"/>`);
+    return s.startsWith('stove') ? `<path d="M252 220h70l-4 7h-62zM322 220h18v4h-18z" fill="${E}"/><g transform="translate(258 196)">${it}</g>` + (state === 'frozen' ? '' : line('M270 190q-5-5 0-10M288 188q-5-5 0-10M306 190q-5-5 0-10', B, 1.8)) : `<g transform="translate(11 401)">${it}</g>`;
+  } },
+  cat: { hit: s => s === 'stove' ? [288, 330, 62, 66] : [120, 304, 86, 46], draw: s => (s === 'basket' ? `<g class="snooze"><path d="M132 330q-1-18 20-20 26-5 38 8 6 6 4 12z" fill="${E}"/>${shade('M160 330q22-4 24-18 12 8 10 18z')}<path d="M130 330q-3-9 2-13l0-9 7 5h8l7-5 0 10q4 7 0 12z" fill="${E}"/>${line('M154 330q3-7 0-13M135 322q3 2 5 0M145 322q3 2 5 0M141 326h3M168 312l3 6M177 313l2 6', K, 1.4)}</g><text class="zzz" x="128" y="304">z</text><text class="zzz two" x="119" y="295">z</text>` : '') + basket +
+     (s === 'stove' ? `<g class="sitter"><path d="M300 392q-6-24 8-34h20q14 12 9 34z" fill="${E}"/>${shade('M320 358h8q14 12 9 34h-10q4-20-7-34z')}<path d="M302 352l-3-19 11 8h14l11-8-3 19q-2 12-15 12t-15-12z" fill="${E}"/>${line('M337 388q14 2 10-14', E, 4)}${line('M306 350q3 3 6 0M322 350q3 3 6 0M317 354v2q-3 3-5 1M317 356q3 3 5 1M304 355l-8-1M330 355l8-1M312 392v-10M324 392v-10', K, 1.4)}<path d="M315 353h4l-2 2z" fill="${R}"/></g>` : '') },
   window: { hit: [12, 112, 84, 126], draw: s => `<path d="M20 228V160q0-31 34-32 34 1 34 32v68z" fill="${E}"/><path d="M26 220v-60q1-25 28-26 27 1 28 26v60z" fill="${K}"/>
-     <circle cx="67" cy="156" r="11" fill="#9cc7b8"/><path d="M63 148q-7 10 3 18-13-2-10-12 2-5 7-6z" fill="${H}"/>${line('M30 152h16M34 157h8M28 205q8-13 15-3 9-17 20 1 8-9 17 2', H, 1.4)}
+     <circle cx="67" cy="156" r="11" fill="${B}"/><path d="M63 148q-7 10 3 18-13-2-10-12 2-5 7-6z" fill="${H}"/>${line('M30 152h16M34 157h8M28 205q8-13 15-3 9-17 20 1 8-9 17 2', H, 1.4)}
      <path d="M52 132h4v90h-4zM24 177h60v5H24z" fill="${E}"/><path d="M15 226h78v7H15z" fill="${E}"/>${shade('M15 230h78v3H15z')}` +
-    (s === 'open' ? `<path d="M26 220v-60q1-25 28-26 27 1 28 26v60z" fill="${K}"/><path d="M24 160L6 150v82l18-10zM84 160l18-10v82l-18-10z" fill="${E}"/><path d="M20 169l-10-5v24l10-2zM20 194l-10 2v24l10-6zM88 169l10-5v24l-10-2zM88 194l10 2v24l-10-6z" fill="${D}"/><path d="M58 138l-14 26 10-1-9 25 24-32-11 1 9-19z" fill="${P}"/>${line('M32 160l14 30M40 190l12 28M66 172l14 32M58 200l10 20M96 236l26 44M112 226l30 52M130 232l24 42M78 240l18 36M104 262l22 40M146 262l20 34', '#9cc7b8', 1.8)}` : '') +
+    (s === 'open' ? `<path d="M26 220v-60q1-25 28-26 27 1 28 26v60z" fill="${K}"/><path d="M24 160L6 150v82l18-10zM84 160l18-10v82l-18-10z" fill="${E}"/><path d="M20 169l-10-5v24l10-2zM20 194l-10 2v24l10-6zM88 169l10-5v24l-10-2zM88 194l10 2v24l-10-6z" fill="${D}"/><path d="M58 138l-14 26 10-1-9 25 24-32-11 1 9-19z" fill="${P}"/>${line('M32 160l14 30M40 190l12 28M66 172l14 32M58 200l10 20M96 236l26 44M112 226l30 52M130 232l24 42M78 240l18 36M104 262l22 40M146 262l20 34', B, 1.8)}` : '') +
     (s === 'inside' || s === 'outside' ? `<path d="M55 172l9 9 14-6-5 16 9 11-16 1-7 13-4-15-14-3 11-9z" fill="${E}"/><path d="M58 183l6 4 6-3-2 8 4 5-8 1-3 5-2-7-6-2 5-4z" fill="${K}"/>${line('M66 181l12-14M72 200l9 12M50 196l-14 10', E, 1.2)}` : '') +
     (s === 'outside' ? shards(28, 249) : s === 'inside' ? shards(28, 218) : '') },
   clock: { hit: [118, 124, 74, 74], draw: s => `<path d="M155 126l7 5 9-1 4 8 8 4-1 9 5 8-5 8 1 9-8 4-4 8-9-1-7 5-7-5-9 1-4-8-8-4 1-9-5-8 5-8-1-9 8-4 4-8 9 1z" fill="${E}"/><circle cx="155" cy="159" r="22" fill="none" stroke="${K}" stroke-width="1.8"/>
@@ -98,19 +144,19 @@ const drawn = {
        `<g transform="translate(216 314) ${s === 'left' ? 'scale(-1 1)' : ''}"><path d="M-7 8L14-9l1 3L-4 11zM-7-4L14 12l1-3L-4-7z" fill="${P}"/><circle cx="-11" cy="11" r="5" fill="none" stroke="${E}" stroke-width="3"/><circle cx="-11" cy="-7" r="5" fill="none" stroke="${E}" stroke-width="3"/></g>`) },
   diary: { hit: [298, 238, 52, 50], draw: s => `<path d="M301 287l7-29h33l7 29z" fill="${E}"/>${shade('M301 287l1-4h45l1 4z')}${line('M313 255v6M319 255v6M325 255v6M331 255v6M337 255v6', H, 1.8)}` + (s !== 'blank' ? `<text x="324.5" y="280" text-anchor="middle" class="ink">${s === 'victor' ? 'V. 9' : 'O.'}</text>` : line('M311 267h27M310 272h29M309 277h31', K, 1)) },
   rug: { hit: [112, 334, 130, 50], pin: [170, 350], draw: s => `${line(Array.from({ length: 13 }, (_, i) => `M${64 - Math.round(Math.sin(i / 12 * 3.14) * 12)} ${364 + i * 4}l-9 ${i - 6 >> 1}M${296 + Math.round(Math.sin(i / 12 * 3.14) * 12)} ${364 + i * 4}l9 ${i - 6 >> 1}`).join(''), E, 1.6)}
-     <ellipse cx="180" cy="388" rx="126" ry="42" fill="${L}"/><ellipse cx="180" cy="388" rx="120" ry="38.5" fill="none" stroke="${E}" stroke-width="2.6"/><ellipse cx="180" cy="388" rx="98" ry="27" fill="${s.startsWith('wet') ? D : T}"/>${s.startsWith('wet') ? line('M92 372q14-8 30-9M238 366q22 3 32 12M96 408q16 8 34 10M226 414q20-1 34-9M150 418h22', '#9cc7b8', 2.2) : ''}
+     <ellipse cx="180" cy="388" rx="126" ry="42" fill="${L}"/><ellipse cx="180" cy="388" rx="120" ry="38.5" fill="none" stroke="${E}" stroke-width="2.6"/><ellipse cx="180" cy="388" rx="98" ry="27" fill="${s.startsWith('wet') ? D : T}"/>${s.startsWith('wet') ? line('M92 372q14-8 30-9M238 366q22 3 32 12M96 408q16 8 34 10M226 414q20-1 34-9M150 418h22', B, 2.2) : ''}
      ${Array.from({ length: 20 }, (_, i) => { const a = i / 20 * 6.283, x = (180 + 108 * Math.cos(a)).toFixed(1), y = (388 + 32 * Math.sin(a)).toFixed(1); return `<path d="M${x} ${y}m-6 2q6-10 12 0z" fill="${H}"/>`.replace(/M(\S+) (\S+)m-6 2/, (_, p, q) => `M${p - 6} ${+q + 2}`); }).join('')}` +
      (s.endsWith('mud') ? boot(136, 360) + boot(162, 352) + boot(190, 360) + boot(216, 353) : '') },
   hankie: { hit: [246, 376, 66, 54], draw: s => s === 'none' ? `<g transform="translate(-124 -196) scale(1.5)"><path d="M249 386h7l9-5 3 3-5 4 10 0 0 4-9 1 8 3-2 4-10-2-1 3-10-1z" fill="${E}"/>${line('M263 389l-5 1M264 394l-6 0', K, 1)}</g>` : `<path d="M260 398l12-4 12-9 6 9 11 10-8 8-1 11-14-4-12 5 1-13z" fill="${E}"/>${shade('M290 394l11 10-8 8-1 11-14-4q14-6 12-25z')}${line('M264 400l14-7M268 420l9-3', K, 1)}<text x="280" y="412" text-anchor="middle" class="ink">${s === 'vl' ? 'V.L.' : 'O.P.'}</text>` },
   trophy: { hit: [12, 368, 60, 62], sill: [30, 180, 48, 50], draw: s => {
     const cup = `<path d="M26 374h34l-2 4q1 22-11 27l1 8 9 4v8H29v-8l9-4 1-8q-12-5-11-27z" fill="${E}"/>${shade('M46 374h14l-2 4q1 22-11 27l1 8 9 4v8H46z')}${line('M28 381q-14-1-10 9 3 8 14 7M58 381q14-1 10 9-3 8-14 7', E, 3)}<circle cx="43" cy="389" r="7" fill="${K}"/>${line('M43 384v10M38 387l10 4M38 391l10-4', E, 1.2)}${line('M31 420h24M38 408h10', K, 1.2)}` +
-      (s.includes('burnt') ? `<path d="M30 374l6 9-4 6 7 9-3 7 9 6-2-9 5-7-7-6 4-8-6-7z" fill="${K}"/>${line('M34 366q-5-6 0-11M46 364q-5-7 1-13M56 367q-4-5 1-10', '#9cc7b8', 2)}` : s.includes('cream') ? `<path d="M29 379q3-5 8-3l6 1q0 6-5 7l-1 7q-4 2-4-5-5-1-4-7z" fill="${R}"/>` : `<path d="M67 362l3 9 9 3-9 3-3 9-3-9-9-3 9-3z" fill="${E}"/>`);
+      (s.includes('burnt') ? `<path d="M30 374l6 9-4 6 7 9-3 7 9 6-2-9 5-7-7-6 4-8-6-7z" fill="${K}"/>${line('M34 366q-5-6 0-11M46 364q-5-7 1-13M56 367q-4-5 1-10', B, 2)}` : s.includes('cream') ? `<path d="M29 379q3-5 8-3l6 1q0 6-5 7l-1 7q-4 2-4-5-5-1-4-7z" fill="${R}"/>` : `<path d="M67 362l3 9 9 3-9 3-3 9-3-9-9-3 9-3z" fill="${E}"/>`);
     return (s.startsWith('sill') ? `<g transform="translate(18 -114) scale(.8)">${cup}</g>` : cup) +
       (s.endsWith('curtain') ? `<path d="M96 158q7-6 11 1 3 9-3 13l-1 12q-5 2-4-9-7-7-3-17z" fill="${R}"/>` : '');
   } },
   candle: { hit: [82, 226, 52, 74], draw: s => {
     const h = 34 - s.slice(3) * 9, y = 290 - h;
-    return (s.startsWith('lit') ? `<circle cx="108" cy="${y - 8}" r="30" fill="${P}" opacity=".13"/><path d="M108 ${y - 19}q8 9 5 15-5 5-10 0-3-6 5-15z" fill="#ff9a1f"/>` : line(`M108 ${y - 4}q-6-6 0-11t0-11`, '#9cc7b8', 1.8)) +
+    return (s.startsWith('lit') ? `<circle cx="108" cy="${y - 8}" r="30" fill="${P}" opacity=".13"/><path class="flame" d="M108 ${y - 19}q8 9 5 15-5 5-10 0-3-6 5-15z" fill="#ff9a1f"/>` : line(`M108 ${y - 4}q-6-6 0-11t0-11`, B, 1.8)) +
       `${line(`M108 ${y}v-5`, H, 2)}<path d="M102 ${y}q6 3 12 0v${h}h-12z" fill="${E}"/>${shade(`M109 ${y + 1}l5-1v${h}h-5z`)}<path d="M101 ${y}q4 0 4 8-3 4-5-1z" fill="${E}"/><path d="M90 288h36l-5 8H95z" fill="${E}"/>${line('M95 291h26', K, 1.2)}<circle cx="129" cy="288" r="4" fill="none" stroke="${E}" stroke-width="2.4"/>`;
   } },
   parrot: { hit: [186, 208, 104, 80], pin: [226, 262], draw: s => s.startsWith('hall') ? `<path d="M206 283h40l4 5h-48zM224 272h4v12h-4z" fill="${E}"/><path d="M206 270h40v4h-40z" fill="${E}"/>${line('M214 281q4-5 9-3M236 282q3-4 8-2', E, 1.6)}` : `<path d="M206 283h40l4 5h-48zM224 272h4v12h-4z" fill="${E}"/><path d="M206 270h40v4h-40z" fill="${E}"/>
@@ -119,6 +165,11 @@ const drawn = {
 };
 // Light catching an item: shown on things that have been changed but can still be used.
 const glint = {
+  door: s => s === 'open' ? 'M21 142v50' : 'M21 136v60',
+  stove: () => 'M245 242v40M242 230h26',
+  flour: s => s.startsWith('bag') ? 'M150 236q-3 14 0 28' : 'M62 376q12-12 40-16M298 402q-14 14-44 19',
+  salmon: s => s.startsWith('stove') ? 'M266 205q8-5 16-4' : 'M19 410q8-5 16-4',
+  cat: s => s === 'stove' ? 'M303 384q-1-14 5-22' : 'M130 330l4 12',
   window: s => 'M24 221v-60q1-24 24-29' + (s === 'open' ? 'M9 157v66M97 163v56' : ''),
   clock: () => 'M131 169q-7-22 14-35',
   ledger: s => s === 'shelf' ? 'M295 165v19' : 'M252 272q8-5 17-1',
@@ -140,10 +191,18 @@ export const objects = Object.fromEntries(Object.entries(drawn).map(([id, o]) =>
 } }]));
 
 // How the furniture looks in jobs where it is not evidence. Anything missing is not drawn.
-export const idle = { window: 'shut', clock: 't840', ledger: 'shelf', glasses: 'clean', ashtray: 'empty', phone: 'intact', diary: 'blank', rug: 'clean' };
+// Drawing order: under the body, then over it.
+export const rooms = {
+  study: { backdrop: study, under: ['rug'], over: ['window', 'clock', 'ledger', 'glasses', 'ashtray', 'phone', 'diary', 'hankie', 'trophy', 'candle', 'parrot'] },
+  kitchen: { backdrop: kitchen, under: ['door', 'stove', 'flour'], over: ['salmon', 'cat'] },
+};
+export const idle = { door: 'shut', stove: 'cold', flour: 'bag', salmon: 'floor-frozen', window: 'shut', clock: 't840', ledger: 'shelf', glasses: 'clean', ashtray: 'empty', phone: 'intact', diary: 'blank', rug: 'clean' };
 
 // Tonight's Pell, drawn on top of the rug. No two alike, all equally dead.
 const hair = {
+  Hubert: `<path d="M92 380l-6 30q-8 2-14-4-10-2-8-12-4-10 8-12 8-7 20-2z" fill="${H}"/>${line('M88 383l-5 24M74 388q5 0 6 4M73 400q5 0 7-3', K, 1.3)}<path d="M101 406q6-4 9 0 5-2 7 2-4 6-8 3-6 1-8-5z" fill="${K}"/>`,
+  Winifred: `<path d="M86 400q-8-20 12-26 18-1 20 11-10-5-18 0-8 4-6 15z" fill="${K}"/><circle cx="78" cy="390" r="8" fill="${K}"/><circle cx="77" cy="376" r="5" fill="${K}"/>${line('M75 386q5 1 6 6M92 382q8-5 17-3', H, 1.2)}`,
+  Clementine: `${[[86, 404], [80, 395], [82, 384], [91, 376], [102, 373], [112, 377]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="7" fill="${K}"/>`).join('')}<path d="M80 374l-9-7 1 13zM80 374l9-7-1 13z" fill="${H}"/>${line('M92 376q3-3 6 0M82 393q3-3 5 1', H, 1.2)}`,
   Ambrose: `<path d="M84 392q-3-18 16-18 14 0 17 9-9-3-13 2-8-2-11 5-2 6-9 2z" fill="${K}"/><path d="M103 405q6-5 8 0 7 1 9-5 1 10-9 9-8 1-8-4z" fill="${K}"/>`,
   Cordelia: `<circle cx="84" cy="382" r="9" fill="${K}"/><path d="M85 398q-6-22 16-24 15 0 17 11-14-3-20 4-2 9-13 9z" fill="${K}"/>${line('M79 380q5-4 10 0M94 378q8-3 15 0', H, 1.2)}<circle cx="97" cy="411" r="2.5" fill="${H}"/>`,
   Rupert: `<path d="M85 396q-8-13 2-22 6-10 22-8 14 3 9 13-6-5-12 1-9-1-11 7-3 8-10 9z" fill="${K}"/>${line('M92 376q9-8 20-5', H, 1.2)}`,
@@ -155,8 +214,19 @@ export const victim = name => bodies[name] ||= `<g pointer-events="none">${cut(`
   <path d="M114 383q22-8 50-3l54 3 34 3q9 5 1 10l-35 2q18 6 28 15l14 1q4 6-3 9l-16 1-41-14h-48q-30 3-38-12z" fill="${K}"/>
   ${line('M120 389q30-6 60-2l66 4M124 398q26 4 54 1M160 384l-6 22M176 385l-5 21M184 403l32 5 24 10', H, 1.3)}<path d="M148 383h9l-6 24h-9z" fill="${H}"/>
   <path d="M249 386h9q8 2 8 7t-9 5l-9-1z" fill="${H}"/>
-  <path d="M86 395q0-16 16-16t17 16q-1 17-17 17T86 395z" fill="#9cc7b8"/><path d="M104 379q15 1 15 16-1 17-17 17 8-14 2-33z" fill="${H}"/>
+  <path d="M86 395q0-16 16-16t17 16q-1 17-17 17T86 395z" fill="${B}"/><path d="M104 379q15 1 15 16-1 17-17 17 8-14 2-33z" fill="${H}"/>
   ${line('M93 392l6 6M99 392l-6 6M106 392l6 6M112 392l-6 6', K, 1.8)}${hair[name]}`)}</g>`;
-export const hit = (id, s) => objects[id].sill && s.startsWith('sill') ? objects[id].sill : objects[id].hit;
+export const hit = (id, s) => typeof objects[id].hit === 'function' ? objects[id].hit(s) : objects[id].sill && s.startsWith('sill') ? objects[id].sill : objects[id].hit;
 export const pin = (id, s) => id === 'ledger' && s !== 'shelf' ? [272, 278] : objects[id].pin || [hit(id, s)[0] + hit(id, s)[2] / 2, hit(id, s)[1] + hit(id, s)[3] / 2];
 
+
+// The cat crossing the kitchen: seen from the side, feet at 0 0, facing right.
+const strider = cut(`<path d="M-20-22q18-6 34 0 5 6 0 12h-32q-8-6-2-12z" fill="${E}"/><path d="M12-26l1-11 7 5h5l6-5 0 11q0 9-9 10-9-1-10-10z" fill="${E}"/>${line('M-20-19q-12-2-10-18', E, 3.6)}${line('M19-26l3 1M26-26l3 1M22-21h3', K, 1.4)}`) +
+  ['-15', '-9', '6', '12'].map((x, i) => `<g class="leg${i % 2 ? ' odd' : ''}">${line(`M${x}-12L${x} 0`, E, 4)}</g>`).join('');
+export const walker = to => `<g class="walker to-${to}" pointer-events="none"><g transform="scale(${to === "out" ? -1.35 : 1.35} 1.35)">${strider}</g></g>`;
+export const puff = `<g class="puff" pointer-events="none">${[[150, 300], [120, 330], [180, 340], [230, 350], [100, 366], [262, 372]].map(([x, y], i) => `<circle style="--i:${i}" cx="${x}" cy="${y}" r="17" fill="${P}"/>`).join('')}</g>`;
+
+// Paper puppets on sticks, for Crumb to tell her story with.
+const card = inner => `<g class="hop">${cut(`<path d="M-2 20h4v44h-4z" fill="${S}"/><path d="M-26 26v-44q2-10 12-12h28q10 2 12 12v44z" fill="${L}" stroke="${P}" stroke-width="3"/>`)}${inner}</g>`;
+export const puppet = id => card(id === 'crumb' ? crumb.replace('class="crumb"', 'x="-23" y="-26" width="46" height="51"') : `<svg x="-23" y="-30" width="44" height="56" viewBox="-2 3 70 89">${cut(bust[id])}</svg>`);
+export const bars = x => `<g class="bars">${cut([0, 13, 26, 39, 52].map(b => `<path d="M${x + b} 18h4v76h-4z" fill="${K}"/>`).join('') + `<path d="M${x - 3} 27h62v5h-62zM${x - 3} 81h62v5h-62z" fill="${K}"/>`)}</g>`;
