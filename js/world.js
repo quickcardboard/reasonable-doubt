@@ -73,7 +73,7 @@ export const items = {
       { id: 'back', label: 'Bring it back in', when: w => w.parrot.hall, do: (w, note) => { w.parrot.hall = false; note(`The parrot is back. It says “${w.parrot.says}”`); } }],
     on: { thunder: (w, note) => hear(w, note, 'Boom!', 'Thunder.'), bang: (w, note) => hear(w, note, 'Bang!', ''),
       time: (w, note) => { if (w.parrot.hall && w.parrot.says !== 'Tra la la!') { w.parrot.says = 'Tra la la!'; note('Out in the hall, Odette hums some opera. The parrot joins in.'); } } } },
-  trophy: { name: 'The murder weapon', start: { cream: true, at: 'floor', curtain: false, struck: false }, about: w => 'A marmalade award, solid metal' + (w.trophy.cream ? ', smeared with Odette’s orange blossom hand cream. You have nothing to wipe it with but the curtain.' : '. The hand cream is off it.'),
+  trophy: { name: 'Murder weapon', start: { cream: true, at: 'floor', curtain: false, struck: false }, about: w => 'A marmalade award, solid metal' + (w.trophy.cream ? ', smeared with Odette’s orange blossom hand cream. You have nothing to wipe it with but the curtain.' : '. The hand cream is off it.'),
     look: s => (s.at === 'sill' ? 'sill' : '') + (s.struck ? 'burnt' : s.cream ? 'cream' : 'clean') + (s.curtain ? 'curtain' : ''),
     verbs: [
       { id: 'sill', label: 'Put it on the windowsill', when: w => w.trophy.at === 'floor', do: (w, note) => { w.trophy.at = 'sill'; note('The award is on the windowsill.'); if (w.window.open) rinse(w, note); } },
