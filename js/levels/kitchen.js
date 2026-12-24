@@ -71,7 +71,6 @@ export const kitchens = [
       'She has left paw prints in the flour. She will pay you in mice to blame Odette, and has brought you a pair of Odette’s shoes.'],
     goal: 'Blame Odette. The cat was never here.',
     win: 'Odette is led away in her socks. Duchess pays you in full: eleven mice, one of them still cross.',
-    blown: 'Every thread leads back to Duchess. She stares at you until you apologise. There are no mice.',
     files: { cat: ['Your client. She did it', 'Has flour on her paws', 'Goes out whenever the door opens'], odette: ['Asleep upstairs', 'Missing a pair of shoes'], bram: ['In his greenhouse all night', 'Nothing to do with this'] },
     items: ['flour', 'door', 'cat'],
     start: { flour: { spilled: true, tracks: ['paws'] } },

@@ -3,8 +3,8 @@
 A dark comedy puzzle game for phones, played backwards: you are paid to stage a
 crime scene and frame someone, then you watch a detective reason through it.
 
-This is a prototype with three settings: an easy kitchen, a theatre and a
-trickier storm. A fourth, the study, uses the original rules and is hidden. It exists to answer one question: is watching the
+This is a prototype with four settings: an easy kitchen, a theatre, and a
+trickier storm and ship. A fifth, the study, uses the original rules and is hidden. It exists to answer one question: is watching the
 detective work through your scene tense and funny?
 
 ## Play
@@ -19,6 +19,7 @@ detective work through your scene tense and funny?
   The detective retells the evening and stops at the first thing that breaks it.
 - `js/levels/kitchen.js`: the easy jobs, with no clock and actions to spare. The cat is
   the mechanic: she can be tempted or let out, but never told what to do.
+- `js/levels/ship.js`: a cabin you can lean. Everything loose slides, including the penguin.
 - `js/levels/theatre.js`: a rope, a chandelier, a trapdoor and a hook. Things fall.
 - `js/levels/storm.js`: the stormy night jobs. Each has 5 to 7 actions, a main ending
   and two secret ones. A secret is a different story that also holds together.

@@ -33,6 +33,50 @@ const dropBody = (w, note) => {
   if (!w.trap.open && !w.fan.flat) { w.fan.flat = true; note('It flattens Odette’s fan.'); }
 };
 
+// The ship. Everything loose slides the way the ship leans, until something stops it.
+// Shelf: out of the porthole on the left, off the end on the right.
+// Floor: up against the wall on the left, out of the door on the right.
+const loose = { telescope: 'The telescope', pearls: 'The string of pearls' };
+const floor = ['left', 'right'], shelf = ['shelf', 'ledge'];
+const lean = (w, side, note) => {
+  const things = Object.keys(loose).filter(id => w[id]), g = w.penguin, inside = g && g.at !== 'home';
+  const wave = side === 'left' && w.porthole.open;
+  const way = side === 'right' && w.cabin.open && w.trunk?.at !== 'right';
+  if (inside) {
+    if (way) {
+      g.at = 'home';
+      const got = things.find(id => w[id].at === 'penguin');
+      if (got) w[got].at = 'home';
+      note(`The penguin slides out of the door${got ? ' with ' + loose[got].toLowerCase() : ''}, and goes home to bed.`);
+    } else g.at = side;
+  }
+  for (const id of things) {
+    const t = w[id];
+    if (t.cased) { t.cased = false; note('The jewel case tips over. The pearls are loose on the shelf.'); }
+    else if (shelf.includes(t.at)) {
+      if (side === 'right') { t.at = 'right'; note(`${loose[id]} falls off the end of the shelf.`); }
+      else if (wave) { t.at = 'sea'; note(`${loose[id]} goes out of the porthole. Splash.`); }
+      else if (t.at === 'shelf') { t.at = 'ledge'; note(`${loose[id]} slides up to the porthole.`); }
+    } else if (floor.includes(t.at)) {
+      if (way) { t.at = 'hall'; note(`${loose[id]} slides out into the corridor.`); }
+      else if (t.at !== side) { t.at = side; note(`${loose[id]} slides across the floor.`); }
+    }
+  }
+  if (w.trunk && w.trunk.at !== side) {
+    w.trunk.at = side;
+    note(side === 'left' ? 'The trunk rolls away from the door.' : w.cabin.open ? 'The trunk gets stuck in the doorway.' : 'The trunk rolls up against the door.');
+  }
+  if (wave) {
+    note('A wave comes in.');
+    for (const id of things) if (w[id].at === 'penguin') { w[id].at = 'left'; note(`The penguin is delighted, and drops ${loose[id].toLowerCase()}.`); }
+    if (w.telescope.at === 'left' && w.telescope.cream) { w.telescope.cream = false; note('It washes the hand cream off the telescope.'); }
+  } else if (g && g.at !== 'home' && !things.some(id => w[id].at === 'penguin')) {
+    const got = ['pearls', 'telescope'].find(id => w[id]?.at === g.at);
+    if (got) { w[got].at = 'penguin'; note(`The penguin picks up ${loose[got].toLowerCase()}.`); }
+  }
+};
+const place = t => ({ shelf: 'on the shelf', ledge: 'on the shelf', left: 'on the floor', right: 'on the floor', penguin: 'with the penguin' })[t.at];
+
 // about: the item's behaviour, always shown. verbs: what you can do. on: how it reacts.
 export const items = {
   // The kitchen
@@ -97,7 +141,7 @@ export const items = {
         w.body.hooked = false; note('Her cloud is off the hook.');
         if (w.body.at === 'stage' && w.trap.open) { w.body.at = 'below'; note('It falls through the trapdoor.'); }
       } },
-      { id: 'loose', label: 'Undo the knot', when: w => w.rope.state === 'tied', do: (w, note) => {
+      { id: 'loose', label: 'Release chandelier', when: w => w.rope.state === 'tied', do: (w, note) => {
         w.rope.state = 'loose'; note('The rope runs free.');
         if (w.body.hooked) { w.body.at = 'up'; note('The chandelier goes down, and her cloud goes up.'); }
         dropChandelier(w, note);
@@ -117,6 +161,39 @@ export const items = {
     about: w => w.chandelier.at === 'up' ? 'The rope holds it up. If the rope goes, so does the chandelier, and it will flatten anything it lands on.' : 'It is much too heavy for you to move. It could still fall further.', look: s => s.at },
   fan: { name: 'Odette’s fan', start: { flat: false }, verbs: [], on: {},
     about: w => w.fan.flat ? 'It is in splinters. It could be anybody’s.' : 'It says “O.P.” in gold. It is caught between the boards. Something heavy landing on the stage would flatten it.', look: s => s.flat ? 'flat' : 'whole' },
+
+  // The ship
+  tube: { name: 'Speaking tube', start: { last: 'none' }, about: 'The captain does whatever it tells him. When the ship leans, everything loose slides that way.',
+    look: s => s.last,
+    verbs: ['left', 'right'].map(side => ({ id: side, label: `Order the ship to lean ${side}`, do: (w, note) => {
+      let quiet = true;
+      w.tube.last = side;
+      lean(w, side, t => { quiet = false; note(t); });
+      if (quiet) note(`The ship leans ${side}. Nothing else moves.`);
+    } })) },
+  porthole: { name: 'Porthole', start: { open: false }, about: 'If it is open when the ship leans left, things on the shelf go out, and a wave comes in. The wave washes whatever is on the floor.',
+    look: s => s.open ? 'open' : 'shut',
+    verbs: [
+      { id: 'open', label: 'Open it', when: w => !w.porthole.open, do: (w, note) => { w.porthole.open = true; note('The porthole is open.'); } },
+      { id: 'close', label: 'Close it', when: w => w.porthole.open, do: (w, note) => { w.porthole.open = false; note('The porthole is shut.'); } }] },
+  cabin: { name: 'Cabin door', start: { open: false },
+    about: w => w.trunk?.at === 'right' && w.cabin.open ? 'The trunk is stuck in it. Nothing can get past, and it will not shut.' : 'If it is open when the ship leans right, things on the floor slide out into the corridor.',
+    look: s => s.open ? 'open' : 'shut',
+    verbs: [
+      { id: 'open', label: 'Open it', when: w => !w.cabin.open && w.trunk?.at !== 'right', do: (w, note) => { w.cabin.open = true; note('The door is open.'); } },
+      { id: 'close', label: 'Close it', when: w => w.cabin.open && w.trunk?.at !== 'right', do: (w, note) => { w.cabin.open = false; note('The door is shut.'); } }] },
+  telescope: { name: 'Murder weapon', start: { at: 'shelf', cream: true }, verbs: [], on: {},
+    about: w => `A heavy brass telescope, ${place(w.telescope)}${w.telescope.cream ? ', smeared with Odette’s hand cream. Seawater would wash it off' : '. The hand cream is off it'}. It will not lie still long enough for you to pick it up.`,
+    look: (s, w) => (s.at === 'hall' && !w.cabin.open ? 'gone' : s.at === 'penguin' ? w.penguin.at + 'held' : s.at) + (s.cream ? '-cream' : '-clean') },
+  pearls: { name: 'Pearls', start: { at: 'shelf', cased: false }, verbs: [], on: {},
+    about: w => w.pearls.cased ? 'Odette’s pearls, in a jewel case on the shelf. The first time the ship leans, the case will tip over. After that, the pearls are loose.' : `Odette’s pearls, ${place(w.pearls)}. They slide wherever the ship leans.`,
+    look: (s, w) => s.cased ? 'cased' : s.at === 'hall' && !w.cabin.open ? 'gone' : s.at === 'penguin' ? w.penguin.at + 'held' : s.at },
+  penguin: { name: 'The ship’s penguin', start: { at: 'right' }, verbs: [], on: {},
+    about: 'He slides too. He picks up whatever slides up to him, one thing at a time, and pearls first. A wave makes him drop it. If he gets out, he goes home to Bram’s cabin.',
+    look: s => s.at },
+  trunk: { name: 'Trunk', start: { at: 'left' }, verbs: [], on: {},
+    about: w => 'It is on wheels, and very heavy. It is too wide for the door.' + (w.trunk.at === 'right' ? w.cabin.open ? ' It is stuck in the doorway.' : ' Nobody could open the door with that against it.' : ' If it rolled up against the door, nobody could get in.'),
+    look: s => s.at },
 
   // The study
   clock: { name: 'Wall clock', start: { time: 525 }, about: (w, level) => `The cocoa arrives at ${clock(level.found)}. Be gone by then.`,

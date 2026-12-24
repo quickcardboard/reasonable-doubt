@@ -2,6 +2,7 @@ import { pell } from './pell.js';
 import { kitchens } from './kitchen.js';
 import { theatres } from './theatre.js';
 import { storms } from './storm.js';
+import { ships } from './ship.js';
 
 // A setting is one room and one cast, reused for several jobs. Jobs in a setting
 // never depend on each other: every brief stands alone, and `key` names the
@@ -58,6 +59,7 @@ export default [
   { id: 'kitchen', name: 'Kitchen', blurb: 'Start here. Things in a room affect each other, and one of them is a cat.', jobs: kitchens },
   { id: 'theatre', name: 'Theatre', blurb: 'Whatever goes up must come down, and the order you do things in matters.', jobs: theatres },
   { id: 'storm', name: 'Storm', blurb: 'Trickier. A storm gets into everything, and the order you do things in matters. Play these in any order.', jobs: storms },
+  { id: 'ship', name: 'Ship', blurb: 'Trickier. You can lean the whole ship, and everything in it slides. Play these in any order.', jobs: ships },
 ];
 
 // Not on the menu for now: these jobs use the original rules. To bring them
