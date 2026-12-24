@@ -114,7 +114,7 @@ export const theatres = [
     start: { trap: { open: true }, body: { who: 'Rosalind', at: 'below' } },
     secrets: [
       { id: 'phantom', title: 'The phantom', text: 'Crumb screams. The orchestra starts up by itself. Tickets sell out until March, and Odette pays you double.' },
-      { id: 'odds', title: 'What are the odds?', text: 'Crumb works out the odds on the back of a programme, and runs out of programme. Nobody is arrested. Odette pays half.' },
+      { id: 'odds', title: 'Unluckiest day', text: 'Crumb works out the odds on the back of a programme, and runs out of programme. Nobody is arrested. Odette pays half.' },
     ],
     story(w, say) {
       const c = w.chandelier.at, b = w.body;
