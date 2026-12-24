@@ -41,9 +41,9 @@ const catalog = {
     blank: { label: 'Rub tonight’s entry out' },
     odette: { label: 'Write “Odette, tonight”', motive: 'odette', signed: true, say: 'Tonight’s diary: “Odette, tonight.” {v} dotted the i with a tiny orange.' },
     victor: { label: 'Write “Victor, 9 sharp”', motive: 'victor', signed: true, say: 'Tonight’s diary: “Victor, 9 sharp.” {v} dotted the i with a tiny orange.' } }],
-  trophy: ['Marmalade award', {
-    cream: { label: 'Smear hand cream on it', trace: 'odette', weight: 3, noun: 'the hand cream', say: 'The award smells of orange blossom hand cream. Odette’s brand. Also, of marmalade.' },
-    wiped: { label: 'Wipe it down', wiped: true } }],
+  trophy: ['The murder weapon', {
+    cream: { label: 'Smear Odette’s hand cream on it', trace: 'odette', weight: 3, noun: 'the hand cream', say: 'The murder weapon: one marmalade award, smeared with orange blossom hand cream. Odette’s brand.' },
+    wiped: { label: 'Wipe it clean', wiped: true, say: 'The murder weapon: one marmalade award, wiped spotless. A careful killer, then.' } }],
   rug: ['Rug', {
     clean: { label: 'Leave it clean' },
     mud: { label: 'Stamp about in Bram’s boots', bag: 1, trace: 'bram', noun: 'the mud', say: 'Muddy boot prints. Size eleven, with a trace of begonia. The gardener.' } }],
@@ -63,7 +63,7 @@ const lines = {
   noTime: 'The clock is still ticking. No time of death, so I cannot clear anyone.',
   late: 'The clock stopped at 9:45. The cocoa arrived, and the screaming began, at 9:30. This clock is lying.',
   guestBurglar: '{v} poured a burglar a sherry? No. One of these clues is a performance.',
-  wipedSigned: 'The killer carefully wiped the weapon, then left a name behind? Pull the other one.',
+  wipedSigned: 'The killer carefully wiped the award, then left a monogrammed handkerchief? Pull the other one.',
   twoNames: 'A name in the diary and initials in the victim’s hand. Did they leave a business card, too?',
   perfect: 'In my experience, evidence is rarely this well organised.',
 };

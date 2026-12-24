@@ -7,6 +7,7 @@ export const RULES = [
   ['late', 'Nobody dies after their body is found.'],
   ['trace', 'Personal traces point to their owner.'],
   ['hand', 'A cut shows which hand made it.'],
+  ['wiped', 'A wiped weapon means a careful killer, and careful killers do not leave their names behind.'],
   ['guest', 'Two glasses means a welcome guest, not a stranger.'],
   ['forced', 'Glass on the carpet means a break-in. Welcome guests use the door.'],
   ['fake', 'Glass on the lawn means the window was broken from inside. Very suspicious.'],
@@ -62,6 +63,7 @@ export function investigate(level, scene) {
       const n = match.length === 1 ? 2 : 1;
       say('hand', c.say, { at, add: Object.fromEntries(match.map(s => [s.id, n])) });
     }
+    if (c.wiped) say('wiped', c.say, { at });
     if (c.motive) say('motive', c.say, { at, add: { [c.motive]: 2 } });
     if (c.moved) say('moved', c.movedSay, { at, stage: 1 });
     if (c.guest) say('guest', c.say, { at,
