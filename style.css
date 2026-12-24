@@ -1,0 +1,47 @@
+:root{color-scheme:dark;--wall:#5b2348;--deep:#2c0f26;--paper:#fff0d4;--ink:#2c0f26;--orange:#ff8a1f;--mint:#8ed6c2;--red:#e8303a}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:var(--deep);color:var(--paper);font:16px/1.4 "Nunito Sans",system-ui,sans-serif;overflow-x:clip}
+main{min-height:100%;max-width:520px;margin:auto;display:flex;flex-direction:column}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:8px 16px;min-height:52px}
+h1,h2{font-family:"Londrina Solid",Impact,sans-serif;font-weight:900;line-height:1.05;margin:0}
+h1{font-size:26px}h2{font-size:28px}
+#stats{display:flex;gap:14px;font-weight:800;font-size:14px;text-align:right}
+#room{display:block;width:100%;height:auto;flex:none;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+#panel{flex:1;background:var(--paper);color:var(--ink);padding:14px 16px calc(16px + env(safe-area-inset-bottom,0px));min-height:236px}
+#panel p{margin:6px 0 10px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.row>button{flex:1}
+.top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+button{font:800 15px/1.2 "Nunito Sans",system-ui,sans-serif;min-height:46px;padding:8px 14px;border:2px solid var(--ink);border-radius:6px;background:transparent;color:var(--ink);cursor:pointer}
+button.go{background:var(--orange)}
+button.x{border:0;text-decoration:underline;padding:8px 4px;flex:none}
+button:disabled{opacity:.45;cursor:default}
+button:focus-visible,[role=button]:focus-visible{outline:3px solid var(--mint);outline-offset:2px}
+.opts{display:grid;gap:8px;margin-top:8px}
+.opts button{display:flex;justify-content:space-between;gap:12px;text-align:left;align-items:center}
+.opts button[aria-pressed=true]{background:var(--ink);color:var(--paper);opacity:1}
+.opts small{font-size:13px;flex:none}
+ul,ol{margin:8px 0;padding-left:20px}li{margin:5px 0}
+.log{list-style:none;padding:0}
+.log li{padding:8px 10px;border-radius:6px}
+.log .broke{background:var(--red);color:#fff;font-weight:700}
+.meter{display:flex;gap:4px;align-items:center;font-weight:800;font-size:14px}
+.meter i{width:22px;height:12px;border:2px solid var(--ink);border-radius:3px}
+.meter i.on{background:var(--red)}
+.meter+.row{margin-top:12px}summary{padding:12px 0;cursor:pointer}
+.say{font-size:18px;font-weight:700;min-height:76px}
+/* room */
+.sh *{fill:#0006!important;stroke:none}
+.obj{cursor:pointer}
+.obj .hit{fill:transparent}
+.obj.sel .hit,.obj.look .hit{stroke:var(--mint);stroke-width:3;stroke-dasharray:6 4}
+.obj.look .hit{stroke:var(--red);stroke-dasharray:none}
+.dot{fill:var(--mint);stroke:var(--ink);stroke-width:1.5}
+.name{font:900 15px "Londrina Solid",Impact,sans-serif;fill:var(--ink)}
+.tag{font:800 10.5px "Nunito Sans",sans-serif;fill:var(--ink)}
+.string{fill:none;stroke:var(--red);stroke-width:2.5;stroke-linecap:round;stroke-dasharray:500;animation:draw .7s ease-out both}
+.string.old{animation:none;opacity:.55}
+@keyframes draw{from{stroke-dashoffset:500}to{stroke-dashoffset:0}}
+@media(prefers-reduced-motion:reduce){.string{animation:none}}
+@media(min-width:860px){main{max-width:1000px;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);grid-template-rows:auto 1fr;align-content:start}header{grid-column:1/-1}#panel{border-radius:0 8px 8px 0}}
