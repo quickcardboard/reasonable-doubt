@@ -1,5 +1,5 @@
 // The study, as a linoprint. One colour rule:
-//   teal = the room, cream = evidence, marmalade = tampered with, red = Crumb.
+//   teal = the room, cream = evidence you can change (nothing else in the room is cream), marmalade = tampered with, red = Crumb.
 // Evidence is drawn in currentColor; style.css turns it marmalade once touched.
 import { cut, gouges } from './lino.js';
 
@@ -76,7 +76,7 @@ const hands = { t840: [250, 240], t900: [270, 0], t915: [277, 90], t945: [292, 2
 // hit: tappable box [x, y, w, h]. pin: where red string attaches.
 const drawn = {
   window: { hit: [12, 112, 84, 126], draw: s => `<path d="M20 228V160q0-31 34-32 34 1 34 32v68z" fill="${E}"/><path d="M26 220v-60q1-25 28-26 27 1 28 26v60z" fill="${K}"/>
-     <circle cx="67" cy="156" r="11" fill="${P}"/><path d="M63 148q-7 10 3 18-13-2-10-12 2-5 7-6z" fill="${S}"/>${line('M30 152h16M34 157h8M28 205q8-13 15-3 9-17 20 1 8-9 17 2', H, 1.4)}
+     <circle cx="67" cy="156" r="11" fill="#9cc7b8"/><path d="M63 148q-7 10 3 18-13-2-10-12 2-5 7-6z" fill="${H}"/>${line('M30 152h16M34 157h8M28 205q8-13 15-3 9-17 20 1 8-9 17 2', H, 1.4)}
      <path d="M52 132h4v90h-4zM24 177h60v5H24z" fill="${E}"/><path d="M15 226h78v7H15z" fill="${E}"/>${shade('M15 230h78v3H15z')}` +
     (s !== 'shut' ? `<path d="M55 172l9 9 14-6-5 16 9 11-16 1-7 13-4-15-14-3 11-9z" fill="${E}"/><path d="M58 183l6 4 6-3-2 8 4 5-8 1-3 5-2-7-6-2 5-4z" fill="${K}"/>${line('M66 181l12-14M72 200l9 12M50 196l-14 10', E, 1.2)}` : '') +
     (s === 'outside' ? shards(28, 249) : s === 'inside' ? shards(28, 218) : '') },
@@ -98,7 +98,7 @@ const drawn = {
      <ellipse cx="180" cy="388" rx="126" ry="42" fill="${L}"/><ellipse cx="180" cy="388" rx="118" ry="37" fill="none" stroke="${H}" stroke-width="1.6"/><ellipse cx="180" cy="388" rx="98" ry="27" fill="${T}"/>
      ${Array.from({ length: 20 }, (_, i) => { const a = i / 20 * 6.283, x = (180 + 108 * Math.cos(a)).toFixed(1), y = (388 + 32 * Math.sin(a)).toFixed(1); return `<path d="M${x} ${y}m-6 2q6-10 12 0z" fill="${H}"/>`.replace(/M(\S+) (\S+)m-6 2/, (_, p, q) => `M${p - 6} ${+q + 2}`); }).join('')}` +
      (s === 'mud' ? boot(136, 360) + boot(162, 352) + boot(190, 360) + boot(216, 353) : '') },
-  hankie: { hit: [246, 376, 66, 54], mark: [284, 381], draw: s => s === 'none' ? `<path d="M249 386h7l9-5 3 3-5 4 10 0 0 4-9 1 8 3-2 4-10-2-1 3-10-1z" fill="${E}"/>${line('M263 389l-5 1M264 394l-6 0', K, 1)}` : `<path d="M260 398l12-4 12-9 6 9 11 10-8 8-1 11-14-4-12 5 1-13z" fill="${E}"/>${shade('M290 394l11 10-8 8-1 11-14-4q14-6 12-25z')}${line('M264 400l14-7M268 420l9-3', K, 1)}<text x="280" y="412" text-anchor="middle" class="ink">${s === 'vl' ? 'V.L.' : 'O.P.'}</text>` },
+  hankie: { hit: [246, 376, 66, 54], mark: [292, 377], draw: s => s === 'none' ? `<g transform="translate(-124 -196) scale(1.5)"><path d="M249 386h7l9-5 3 3-5 4 10 0 0 4-9 1 8 3-2 4-10-2-1 3-10-1z" fill="${E}"/>${line('M263 389l-5 1M264 394l-6 0', K, 1)}</g>` : `<path d="M260 398l12-4 12-9 6 9 11 10-8 8-1 11-14-4-12 5 1-13z" fill="${E}"/>${shade('M290 394l11 10-8 8-1 11-14-4q14-6 12-25z')}${line('M264 400l14-7M268 420l9-3', K, 1)}<text x="280" y="412" text-anchor="middle" class="ink">${s === 'vl' ? 'V.L.' : 'O.P.'}</text>` },
   trophy: { hit: [12, 368, 60, 62], draw: s => `<path d="M26 374h34l-2 4q1 22-11 27l1 8 9 4v8H29v-8l9-4 1-8q-12-5-11-27z" fill="${E}"/>${shade('M46 374h14l-2 4q1 22-11 27l1 8 9 4v8H46z')}${line('M28 381q-14-1-10 9 3 8 14 7M58 381q14-1 10 9-3 8-14 7', E, 3)}<circle cx="43" cy="389" r="7" fill="${K}"/>${line('M43 384v10M38 387l10 4M38 391l10-4', E, 1.2)}${line('M31 420h24M38 408h10', K, 1.2)}` +
      (s === 'cream' ? `<path d="M29 379q3-5 8-3l6 1q0 6-5 7l-1 7q-4 2-4-5-5-1-4-7z" fill="${R}"/>` : `<path d="M67 362l3 9 9 3-9 3-3 9-3-9-9-3 9-3z" fill="${E}"/>`) },
 };
@@ -123,8 +123,8 @@ const bodies = {};
 export const victim = name => bodies[name] ||= `<g pointer-events="none">${cut(`
   <path d="M114 383q22-8 50-3l54 3 34 3q9 5 1 10l-35 2q18 6 28 15l14 1q4 6-3 9l-16 1-41-14h-48q-30 3-38-12z" fill="${K}"/>
   ${line('M120 389q30-6 60-2l66 4M124 398q26 4 54 1M160 384l-6 22M176 385l-5 21M184 403l32 5 24 10', H, 1.3)}<path d="M148 383h9l-6 24h-9z" fill="${H}"/>
-  <path d="M249 386h9q8 2 8 7t-9 5l-9-1z" fill="${S}"/>
-  <path d="M86 395q0-16 16-16t17 16q-1 17-17 17T86 395z" fill="${P}"/><path d="M104 379q15 1 15 16-1 17-17 17 8-14 2-33z" fill="${S}"/>
+  <path d="M249 386h9q8 2 8 7t-9 5l-9-1z" fill="${H}"/>
+  <path d="M86 395q0-16 16-16t17 16q-1 17-17 17T86 395z" fill="#9cc7b8"/><path d="M104 379q15 1 15 16-1 17-17 17 8-14 2-33z" fill="${H}"/>
   ${line('M93 392l6 6M99 392l-6 6M106 392l6 6M112 392l-6 6', K, 1.8)}${hair[name]}`)}</g>`;
 export const pin = (id, s) => id === 'ledger' && s !== 'shelf' ? [272, 278] : objects[id].pin || [objects[id].hit[0] + objects[id].hit[2] / 2, objects[id].hit[1] + objects[id].hit[3] / 2];
 
