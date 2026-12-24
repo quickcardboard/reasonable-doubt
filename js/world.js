@@ -24,13 +24,13 @@ const flatten = (w, note) => { if (!w.fan.flat) { w.fan.flat = true; note('It fl
 const dropChandelier = (w, note) => {
   w.chandelier.at = w.trap.open ? 'below' : 'stage';
   note(w.trap.open ? 'The chandelier falls through the trapdoor.' : 'The chandelier crashes onto the stage.');
-  if (w.body.at === w.chandelier.at) note('It lands on her.');
+  if (w.body.at === w.chandelier.at) note('It lands on her cloud.');
   if (!w.trap.open) flatten(w, note);
 };
 const dropBody = (w, note) => {
   Object.assign(w.body, { at: w.trap.open ? 'below' : 'stage', fell: true, hooked: false });
-  note(w.trap.open ? 'She falls, straight through the trapdoor.' : 'She falls onto the stage.');
-  if (!w.trap.open && !w.fan.flat) { w.fan.flat = true; note('She lands on Odette’s fan. It is flattened.'); }
+  note(w.trap.open ? 'Down comes the cloud, straight through the trapdoor.' : 'Down comes the cloud, onto the stage.');
+  if (!w.trap.open && !w.fan.flat) { w.fan.flat = true; note('It flattens Odette’s fan.'); }
 };
 
 // about: the item's behaviour, always shown. verbs: what you can do. on: how it reacts.
@@ -82,24 +82,24 @@ export const items = {
     verbs: [
       { id: 'open', label: 'Open it', when: w => !w.trap.open, do: (w, note) => {
         w.trap.open = true; note('The trapdoor is open.');
-        if (w.body.at === 'stage' && !w.body.hooked) { w.body.at = 'below'; note('She falls through it.'); }
-        if (w.chandelier.at === 'stage') { w.chandelier.at = 'below'; note('The chandelier falls through it.'); if (w.body.at === 'below') note('It lands on her.'); }
+        if (w.body.at === 'stage' && !w.body.hooked) { w.body.at = 'below'; note('Her cloud falls through it.'); }
+        if (w.chandelier.at === 'stage') { w.chandelier.at = 'below'; note('The chandelier falls through it.'); if (w.body.at === 'below') note('It lands on her cloud.'); }
       } },
       { id: 'close', label: 'Close it', when: w => w.trap.open && !(w.body.hooked && w.body.at === 'below'), do: (w, note) => { w.trap.open = false; note('The trapdoor is shut.'); } }] },
   rope: { name: 'Rope', start: { state: 'tied' },
     about: (w, level) => ({ loose: 'The knot is undone.', burnt: 'It is scorched right through.' })[w.rope.state] || (level.without ? 'An old rope. It holds up the chandelier. A flame, or anything as hot, would snap it.'
-      : `One end holds up the chandelier. The other has a hook for flying people, which reaches the stage${w.trap.open ? ', and through the trapdoor' : ''}. The chandelier is heavier than she is.`),
+      : `One end holds up the chandelier. The other has a hook for flying her cloud, which reaches the stage${w.trap.open ? ', and through the trapdoor' : ''}. The chandelier is heavier than she and the cloud together.`),
     look: (s, w) => [s.state, w.body.hooked ? w.body.at : 'free', w.chandelier.at].join('-'),
     verbs: [
-      { id: 'hook', label: 'Hook her onto it', when: w => w.rope.state === 'tied' && !w.body.hooked && (w.body.at === 'stage' || w.trap.open), do: (w, note) => { w.body.hooked = true; note('She is on the hook.'); } },
-      { id: 'unhook', label: 'Unhook her', when: w => w.body.hooked, do: (w, note) => {
+      { id: 'hook', label: 'Hook her cloud onto it', when: w => w.rope.state === 'tied' && !w.body.hooked && (w.body.at === 'stage' || w.trap.open), do: (w, note) => { w.body.hooked = true; note('Her cloud is on the hook.'); } },
+      { id: 'unhook', label: 'Unhook her cloud', when: w => w.body.hooked, do: (w, note) => {
         if (w.body.at === 'up') return dropBody(w, note);
-        w.body.hooked = false; note('She is off the hook.');
-        if (w.body.at === 'stage' && w.trap.open) { w.body.at = 'below'; note('She falls through the trapdoor.'); }
+        w.body.hooked = false; note('Her cloud is off the hook.');
+        if (w.body.at === 'stage' && w.trap.open) { w.body.at = 'below'; note('It falls through the trapdoor.'); }
       } },
       { id: 'loose', label: 'Undo the knot', when: w => w.rope.state === 'tied', do: (w, note) => {
         w.rope.state = 'loose'; note('The rope runs free.');
-        if (w.body.hooked) { w.body.at = 'up'; note('The chandelier goes down, and she goes up.'); }
+        if (w.body.hooked) { w.body.at = 'up'; note('The chandelier goes down, and her cloud goes up.'); }
         dropChandelier(w, note);
       } }],
     on: { scorch: (w, note) => {
@@ -111,7 +111,7 @@ export const items = {
       w.body.hooked = false;
     } } },
   body: { name: 'The leading lady', start: { at: 'stage', hooked: false, fell: false }, verbs: [], on: {},
-    about: w => ({ stage: 'She is on the stage, over the trapdoor.', below: 'She is under the stage.', up: 'She is flying. It suits her.' })[w.body.at] + (w.body.hooked ? ' She is on the hook.' : ' She is too heavy for you to move.'),
+    about: w => ({ stage: 'She is on her painted cloud, on top of the trapdoor.', below: 'She is on her painted cloud, under the stage.', up: 'She is floating on her painted cloud. It suits her.' })[w.body.at] + (w.body.hooked ? ' It is on the hook.' : ' It is too heavy for you to move.'),
     look: s => `${s.who}-${s.at}${s.fell ? '-fell' : ''}` },
   chandelier: { name: 'Chandelier', start: { at: 'up' }, verbs: [], on: {},
     about: w => w.chandelier.at === 'up' ? 'The rope holds it up. If the rope goes, so does the chandelier, and it will flatten anything it lands on.' : 'It is much too heavy for you to move. It could still fall further.', look: s => s.at },

@@ -45,19 +45,20 @@ const kitchen = sides + cut(`
   ${Array.from({ length: 7 }, (_, r) => Array.from({ length: 18 }, (_, c) => tile(c * 30 - 90, 100 + r * 30, (r + c) & 1)).join('')).join('')}
   <path d="M-95 303h550v28H-95z" fill="${D}"/><path d="M-95 300h550v4H-95z" fill="${L}"/>`) +
   `<path d="${Array.from({ length: 19 }, (_, c) => `M${c * 30 - 90} 100V300`).join('')}${Array.from({ length: 7 }, (_, r) => `M-90 ${100 + r * 30}H450`).join('')}" stroke="${D}" stroke-width="1.4"/>` + cut(`
+  <path d="M-900 331h2160v107H-900z" fill="${T}"/>
   ${[0, 1, 2, 3].map(r => { const y = [331, 350, 375, 406][r], b = [350, 375, 406, 440][r], w = v => 1 + (v - 331) / 90;
-    return [-4, -3, -2, -1, 0, 1, 2, 3].filter(i => (i + r) & 1).map(i => `<path d="M${180 + i * 50 * w(y)} ${y}L${180 + (i + 1) * 50 * w(y)} ${y} ${180 + (i + 1) * 50 * w(b)} ${b} ${180 + i * 50 * w(b)} ${b}z" fill="${D}"/>`).join(''); }).join('')}
+    return [-4, -3, -2, -1, 0, 1, 2, 3].filter(i => (i + r) & 1).map(i => `<path d="M${180 + i * 50 * w(y)} ${y}L${180 + (i + 1) * 50 * w(y)} ${y} ${180 + (i + 1) * 50 * w(b)} ${b} ${180 + i * 50 * w(b)} ${b}z" fill="${L}"/>`).join(''); }).join('')}
   <path d="M112 121h118v4H112z" fill="${K}"/>`) + cut(pan(128, 13, 14) + pan(160, 17, 20) + pan(192, 11, 12) + pan(216, 9, 18)) + gouges(0, 336, 360, 100, { count: 34, len: 22, fill: D, width: 1.6 }) + cut(`
   <path d="M104 270h126v9H104z" fill="${K}"/><path d="M112 279h9l-2 66h-6zM213 279h9l-1 66h-6zM121 279h92v9h-92z" fill="${K}"/>${line('M110 273h114M126 284h82', H, 1)}
   <path d="M278 112h26v112h-26z" fill="${K}"/><path d="M272 214h38v12h-38z" fill="${K}"/>${line('M284 120v88', H, 1.4)}`);
 
 // A stage cut in half: painted scenery above, the cellar below.
-const theatre = `<path d="M-900-900h2160V318H-900z" fill="${T}"/><path d="M-900 318h2160v120H-900z" fill="${K}"/><path d="M-900 437h2160v20H-900z" fill="${P}"/>` + cut(`
+const theatre = `<path d="M-900-900h2160V318H-900z" fill="${T}"/><path d="M-900 318h2160v120H-900z" fill="${D}"/><path d="M-900 437h2160v20H-900z" fill="${P}"/>` + cut(`
   <circle cx="262" cy="188" r="30" fill="${L}"/><circle cx="252" cy="181" r="5" fill="${T}"/><circle cx="270" cy="198" r="7" fill="${T}"/>
   <path d="M-100 318V262l40-20 44 22 40-34 34 26 26-12 30 24 38-14 40 20 44-26 38 18 40-28 46 30 100-20v70z" fill="${D}"/>
   <path d="M60 318V226h10v-10h8v10h8v-10h8v10h8v-10h8v10h10v92zM86 216v-34l9-16 9 16v34z" fill="${L}"/><path d="M80 318v-26q8-14 18 0v26zM90 240h9v16h-9z" fill="${D}"/>
   <path d="M-100 318h560v5h-560z" fill="${H}"/><path d="M-100 323h560v11h-560z" fill="${L}"/>${[...Array(18)].map((_, i) => line(`M${i * 32 - 95} 325v8`, K, 1.4)).join('')}
-  <path d="M-10 334h9v104h-9zM62 334h9v104h-9zM290 334h9v104h-9zM361 334h9v104h-9z" fill="${D}"/><path d="M-100 336h560v5h-560z" fill="${D}"/>
+  <path d="M-10 334h9v104h-9zM62 334h9v104h-9zM290 334h9v104h-9zM361 334h9v104h-9z" fill="${K}"/><path d="M-100 334h560v6h-560z" fill="${K}"/>
   <path d="M8 392h40v40H8zM304 402h34v30h-34z" fill="${T}"/>${line('M8 392l40 40M48 392L8 432M304 402l34 30M338 402l-34 30', K, 2)}<path d="M312 376h22v26h-22z" fill="${T}"/>
   <path d="M8 60h344v64H8z" fill="${D}"/><path d="M-100 118h560v7h-560z" fill="${K}"/>
   <path d="M-100 96h560v14q-28 18-56 0-28 18-56 0-28 18-56 0-28 18-56 0-28 18-56 0-28 18-56 0-28 18-56 0-28 18-56 0-28 18-56 0-28 18-56 0z" fill="${L}"/>${line([...Array(20)].map((_, i) => `M${i * 28 - 92} 100v14`).join(''), D, 2)}
@@ -119,7 +120,7 @@ const lustre = `<path d="M-3 0h6v14h-6zM-46 24q46 22 92 0l3 7q-49 24-98 0z" fill
 const drawn = {
   spotlight: { hit: [12, 240, 60, 80], draw: s => `<path d="${s === 'rope' ? 'M52 252L190 112l26 18z' : 'M56 262L120 318h130z'}" fill="${P}" opacity=".2"/><path d="M38 276h6v36h-6zM24 312h34l4 6H20z" fill="${E}"/><g transform="rotate(${s === 'rope' ? -42 : 26} 41 264)"><path d="M22 252h24l12-6v36l-12-6H22q-6-12 0-24z" fill="${E}"/>${shade('M22 268h24l12 4v10l-12-6H22z')}${line('M46 252v24M28 257h11M28 262h11', K, 1.5)}</g>` },
   trap: { hit: s => s === 'open' ? [104, 314, 152, 56] : [104, 312, 152, 26], draw: s => s === 'open'
-    ? `<path d="M110 316h140v26H110z" fill="${K}"/><path d="M106 320h7l7 44-7 2zM254 320h-7l-7 44 7 2z" fill="${E}"/><circle cx="109" cy="321" r="4" fill="${E}"/><circle cx="251" cy="321" r="4" fill="${E}"/>`
+    ? `<path d="M110 316h140v26H110z" fill="${D}"/><path d="M106 320h7l7 44-7 2zM254 320h-7l-7 44 7 2z" fill="${E}"/><circle cx="109" cy="321" r="4" fill="${E}"/><circle cx="251" cy="321" r="4" fill="${E}"/>`
     : `<path d="M110 317h69v13h-69zM181 317h69v13h-69z" fill="${E}"/>${shade('M110 326h140v4H110z')}${line('M127 318v11M144 318v11M161 318v11M198 318v11M215 318v11M232 318v11', K, 1.3)}<circle cx="172" cy="324" r="2" fill="${K}"/><circle cx="188" cy="324" r="2" fill="${K}"/>` },
   rope: { hit: [204, 122, 132, 82], draw: s => {
     const [state, on, c] = s.split('-'), burnt = state === 'burnt', y = on !== 'free' ? hookTo[on] : state === 'loose' ? 148 : hookTo.free;
@@ -128,9 +129,10 @@ const drawn = {
       `<circle cx="150" cy="124" r="6" fill="${E}"/><circle cx="214" cy="124" r="6" fill="${E}"/><circle cx="314" cy="124" r="6" fill="${E}"/><circle cx="150" cy="124" r="2" fill="${K}"/><circle cx="214" cy="124" r="2" fill="${K}"/><circle cx="314" cy="124" r="2" fill="${K}"/>` +
       (state === 'loose' ? line('M314 128q8 20-2 38t4 30', E, 3) : line('M314 128v44', E, 3) + `<path d="M306 170h16l-3 7 4 9h-18l4-9z" fill="${E}"/>${line('M308 178h12M309 173l9 9', K, 1.3)}`) + `<path d="M300 188h28v5h-28z" fill="${E}"/>`;
   } },
-  body: { hit: s => ({ stage: [106, 272, 150, 48], below: [106, 384, 150, 48], up: [112, 206, 150, 56] })[s.split('-')[1]], draw: s => {
+  body: { hit: s => ({ stage: [108, 262, 142, 56], below: [108, 377, 142, 56], up: [139, 200, 142, 56] })[s.split('-')[1]], draw: s => {
     const [who, at, fell] = s.split('-');
-    return `<g class="${at === 'up' ? 'rise' : at === 'below' || fell ? 'fall' : ''}"><g transform="translate(${at === 'up' ? '126 246) rotate(-5' : at === 'below' ? '110 431' : '110 316'}) scale(.82)">${corpse(who, E)}</g></g>`;
+    const [x, y] = { up: [146, 256], stage: [115, 317], below: [115, 432] }[at];
+    return `<g class="${at === 'up' ? 'rise' : at === 'below' || fell ? 'fall' : ''}">${at === 'up' ? line(`M214 206L${x + 22} ${y - 34}M214 206L${x + 108} ${y - 34}`, E, 2.2) : ''}<g transform="translate(${x} ${y})">${puffs}<g transform="translate(6 -20) scale(.7)">${corpse(who)}</g>${cloud}</g></g>`;
   } },
   chandelier: { hit: s => ({ up: [98, 146, 104, 66], stage: [98, 252, 104, 66], below: [98, 368, 104, 64] })[s], draw: s => `<g class="${s === 'up' ? '' : 'fall'}"><g transform="translate(150 ${ropeTo[s]})${s === 'up' ? '' : ' rotate(7 0 30)'}">${lustre}</g></g>` },
   fan: { hit: [68, 284, 42, 36], draw: s => s === 'flat' ? `<path d="M72 314l12-4 6 4 10-3 6 5-14 3H76zM84 308l8-6 3 3-7 5zM98 309l7-3 1 4-6 1z" fill="${E}"/>${line('M78 315l10-2M92 316l8-2', K, 1)}`
@@ -177,7 +179,7 @@ const drawn = {
        `<g transform="translate(216 314) ${s === 'left' ? 'scale(-1 1)' : ''}"><path d="M-7 8L14-9l1 3L-4 11zM-7-4L14 12l1-3L-4-7z" fill="${P}"/><circle cx="-11" cy="11" r="5" fill="none" stroke="${E}" stroke-width="3"/><circle cx="-11" cy="-7" r="5" fill="none" stroke="${E}" stroke-width="3"/></g>`) },
   diary: { hit: [298, 238, 52, 50], draw: s => `<path d="M301 287l7-29h33l7 29z" fill="${E}"/>${shade('M301 287l1-4h45l1 4z')}${line('M313 255v6M319 255v6M325 255v6M331 255v6M337 255v6', H, 1.8)}` + (s !== 'blank' ? `<text x="324.5" y="280" text-anchor="middle" class="ink">${s === 'victor' ? 'V. 9' : 'O.'}</text>` : line('M311 267h27M310 272h29M309 277h31', K, 1)) },
   rug: { hit: [112, 334, 130, 50], pin: [170, 350], draw: s => `${line(Array.from({ length: 13 }, (_, i) => `M${64 - Math.round(Math.sin(i / 12 * 3.14) * 12)} ${364 + i * 4}l-9 ${i - 6 >> 1}M${296 + Math.round(Math.sin(i / 12 * 3.14) * 12)} ${364 + i * 4}l9 ${i - 6 >> 1}`).join(''), E, 1.6)}
-     <ellipse cx="180" cy="388" rx="126" ry="42" fill="${L}"/><ellipse cx="180" cy="388" rx="120" ry="38.5" fill="none" stroke="${E}" stroke-width="2.6"/><ellipse cx="180" cy="388" rx="98" ry="27" fill="${s.startsWith('wet') ? D : T}"/>${s.startsWith('wet') ? line('M92 372q14-8 30-9M238 366q22 3 32 12M96 408q16 8 34 10M226 414q20-1 34-9M150 418h22', B, 2.2) : ''}
+     <ellipse cx="180" cy="388" rx="126" ry="42" fill="${L}"/><ellipse cx="180" cy="388" rx="120" ry="38.5" fill="none" stroke="${E}" stroke-width="2.6"/><ellipse cx="180" cy="388" rx="98" ry="27" fill="${T}"/>${s.startsWith('wet') ? line('M92 372q14-8 30-9M238 366q22 3 32 12M96 408q16 8 34 10M226 414q20-1 34-9M150 418h22', B, 2.2) : ''}
      ${Array.from({ length: 20 }, (_, i) => { const a = i / 20 * 6.283, x = (180 + 108 * Math.cos(a)).toFixed(1), y = (388 + 32 * Math.sin(a)).toFixed(1); return `<path d="M${x} ${y}m-6 2q6-10 12 0z" fill="${H}"/>`.replace(/M(\S+) (\S+)m-6 2/, (_, p, q) => `M${p - 6} ${+q + 2}`); }).join('')}` +
      (s.endsWith('mud') ? boot(136, 360) + boot(162, 352) + boot(190, 360) + boot(216, 353) : '') },
   // In the victim's outflung hand.
@@ -202,7 +204,7 @@ const glint = {
   spotlight: s => s === 'rope' ? 'M34 268l14-14' : 'M28 252l14 7',
   trap: s => s === 'open' ? 'M110 326l5 30' : 'M116 320h50',
   rope: () => 'M224 123h50',
-  body: s => ({ stage: 'M152 294q10-5 18-2', below: 'M152 409q10-5 18-2', up: 'M168 222q10-5 18-3' })[s.split('-')[1]],
+  body: s => ({ stage: 'M119 312q-5-5 1-9', below: 'M119 427q-5-5 1-9', up: 'M150 247q-5-5 1-9' })[s.split('-')[1]],
   chandelier: s => `M112 ${ropeTo[s] + 32}q14 7 28 9`,
   fan: s => s === 'flat' ? '' : 'M74 294q6-6 12-7',
   door: s => s === 'open' ? 'M21 142v50' : 'M21 136v60',
@@ -243,27 +245,31 @@ export const idle = { spotlight: 'stage', trap: 'shut', rope: 'tied-free-up', ch
 // Drawn from the left foot of the picture (0, 0) along the floor. Hair is drawn upright.
 const hair = {
   Ambrose: `<path d="M-13-4q-2-9 4-13-2 8 0 13zM13-4q2-9-4-13 2 8 0 13zM-8 6q4-4 8-1 4-3 8 1 3 0 3-2 0 7-7 6l-4-2-4 2q-7 1-7-6 1 2 3 2z" fill="${K}"/>`,
-  Cordelia: `<path d="M-14 6q-5-26 14-26t14 26q-3-12-8-15-12 4-14 0-5 5-6 15z" fill="${K}"/><circle cx="0" cy="-23" r="7" fill="${K}"/>`,
-  Rupert: `<path d="M-13-2q-5-18 9-19 16-4 18 8 1 6-2 11-1-8-6-10-9 3-15-1-3 4-4 11z" fill="${K}"/>`,
-  Septimus: `<path d="M-13-6q0-17 13-17t13 17q-13-5-26 0z" fill="${D}"/><path d="M4-20q12-9 20 4-9-3-12 4z" fill="${D}"/><circle cx="24" cy="-14" r="4" fill="${K}"/><path d="M-13-7q13-6 26 0v3q-13-5-26 0z" fill="${K}"/><path d="M-8 6q4-4 8-1 4-3 8 1-1 6-8 4-7 2-8-4z" fill="${K}"/>`,
+  Cordelia: `<path d="M-14 6q-5-26 14-26t14 26q-3-12-8-15-12 4-14 0-5 5-6 15z" fill="${K}"/><circle cx="0" cy="-23" r="7" fill="${K}"/>${line('M-9-12q8-6 18-2M-4-26q4-3 8 0', H, 1.2)}`,
+  Rupert: `<path d="M-13-2q-5-18 9-19 16-4 18 8 1 6-2 11-1-8-6-10-9 3-15-1-3 4-4 11z" fill="${K}"/>${line('M-9-15q9-6 18-1M-7-11q7-4 14-1', H, 1.2)}`,
+  Septimus: `<path d="M-13-6q0-17 13-17t13 17q-13-5-26 0z" fill="${H}"/><path d="M4-20q12-9 20 4-9-3-12 4z" fill="${H}"/><circle cx="24" cy="-14" r="4" fill="${K}"/><path d="M-13-7q13-6 26 0v3q-13-5-26 0z" fill="${K}"/><path d="M-8 6q4-4 8-1 4-3 8 1-1 6-8 4-7 2-8-4z" fill="${K}"/>`,
   Barnaby: `<path d="M-13-4q-2-9 4-13-2 8 0 13zM13-4q2-9-4-13 2 8 0 13zM-12 4q6 3 12 2 6 1 12-2 0 15-12 16Q-12 19-12 4z" fill="${K}"/>`,
-  Hubert: `<path d="M-11-10l-2-12q-7-8 3-12 3-8 10-5 9-3 11 5 9 4 2 12l-2 12q-11-4-22 0z" fill="${L}" stroke="${K}" stroke-width="1.6"/><path d="M-8 6q4-4 8-1 4-3 8 1-1 6-8 4-7 2-8-4z" fill="${K}"/>`,
-  Winifred: `<path d="M-14 4q-5-24 14-24t14 24q-4-10-9-13-10 4-14 1-4 4-5 12z" fill="${K}"/><circle cx="-13" cy="-15" r="6" fill="${K}"/><circle cx="13" cy="-15" r="6" fill="${K}"/>`,
-  Clementine: `${[[-13, 2], [-13, -8], [-7, -16], [2, -19], [10, -14], [14, -5], [14, 4]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="6" fill="${K}"/>`).join('')}`,
-  Florence: `<path d="M-15 8q-5-30 15-30t15 30q-4-3-5-14-4-5-6-5-7 5-13 1-4 6-6 18z" fill="${L}" stroke="${K}" stroke-width="1.6"/><path d="M-11-17l4-10 5 6 3-9 4 9 5-5 2 10q-11-5-23-1z" fill="${B}" stroke="${K}" stroke-width="1.2"/>`,
-  Octavia: `<path d="M-14 12q-8-32 14-32t14 32q-4-8-4-17-9 0-14-8-3 7-7 9 0 10-3 16z" fill="${L}" stroke="${K}" stroke-width="1.6"/><ellipse cx="0" cy="-27" rx="13" ry="3.6" fill="none" stroke="${B}" stroke-width="2.4"/>`,
-  Rosalind: `<path d="M-13-1q-3-20 13-20t13 20q-5-9-13-10-8 1-13 10z" fill="${L}" stroke="${K}" stroke-width="1.6"/><path d="M-12-14q-8-10-3-17 7 3 9 13zM12-14q8-10 3-17-7 3-9 13z" fill="${B}" stroke="${K}" stroke-width="1.2"/>`,
+  Hubert: `<path d="M-11-10l-2-12q-7-8 3-12 3-8 10-5 9-3 11 5 9 4 2 12l-2 12q-11-4-22 0z" fill="${H}"/><path d="M-8 6q4-4 8-1 4-3 8 1-1 6-8 4-7 2-8-4z" fill="${K}"/>`,
+  Winifred: `<path d="M-14 4q-5-24 14-24t14 24q-4-10-9-13-10 4-14 1-4 4-5 12z" fill="${K}"/><circle cx="-13" cy="-15" r="6" fill="${K}"/><circle cx="13" cy="-15" r="6" fill="${K}"/>${line('M-8-15q8-5 16 0M-16-17q3-2 6 0M10-17q3-2 6 0', H, 1.2)}`,
+  Clementine: `${[[-13, 2], [-13, -8], [-7, -16], [2, -19], [10, -14], [14, -5], [14, 4]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="6" fill="${K}"/>`).join('')}${line('M-10-10q2-4 6-3M0-21q3-2 6 0M9-6q3-2 6 1', H, 1.2)}`,
+  Florence: `<path d="M-15 8q-5-30 15-30t15 30q-4-3-5-14-4-5-6-5-7 5-13 1-4 6-6 18z" fill="${K}"/><path d="M-11-17l4-10 5 6 3-9 4 9 5-5 2 10q-11-5-23-1z" fill="${B}"/>${line('M-10-9q3-7 9-9M4-18q6 2 7 9', H, 1.2)}`,
+  Octavia: `<path d="M-14 12q-8-32 14-32t14 32q-4-8-4-17-9 0-14-8-3 7-7 9 0 10-3 16z" fill="${K}"/><ellipse cx="0" cy="-27" rx="13" ry="3.6" fill="none" stroke="${B}" stroke-width="2.4"/>${line('M-10-10q3-8 9-9M3-19q7 3 8 11', H, 1.2)}`,
+  Rosalind: `<path d="M-13-1q-3-20 13-20t13 20q-5-9-13-10-8 1-13 10z" fill="${K}"/><path d="M-12-14q-8-10-3-17 7 3 9 13zM12-14q8-10 3-17-7 3-9 13z" fill="${B}"/>${line('M-9-12q9-7 18 0', H, 1.2)}`,
 };
 const ladies = ['Cordelia', 'Winifred', 'Clementine', 'Florence', 'Octavia', 'Rosalind'];
-const corpse = (who, suit = H) => {
-  const o = `stroke="${K}" stroke-width="2"`, dress = ladies.includes(who);
-  const shoe = x => dress ? `<path d="M${x}-3q-3-14 1-26 3-5 7 0 2 9-1 17l5 1v3l-5 1v5z" fill="${L}" ${o}/>` : `<path d="M${x - 2}-2v-16q-3-16 5-17 9 0 9 12v21z" fill="${L}" ${o}/>${line(`M${x - 1}-6h11`, H, 1.6)}`;
-  return `<ellipse cx="86" cy="0" rx="92" ry="5" fill="${K}" opacity=".5"/>` + (dress
-    ? `<path d="M120-13h34v5h-34zM120-7h36v5h-36z" fill="${B}" ${o}/>${shoe(158)}${shoe(149)}<path d="M36-3q-2-22 16-27 14-3 26 4 6-3 14-3 30 2 44 14l3 14q-50 4-103-2z" fill="${suit}" ${o}/>${line('M80-25q-3 10 0 23M96-24q20 8 36 22M92-14q14 5 24 12', K, 1.5)}`
-    : `<path d="M96-17q28-3 56-1v8H96zM96-10h58v9H96z" fill="${L}" ${o}/>${shoe(158)}${shoe(148)}<path d="M36-3q-3-21 14-27 26-9 44 4 10 7 9 24-34 4-67-1z" fill="${suit}" ${o}/>${line('M94-26q-5 12-1 24M64-32q4 3 3 8', K, 1.5)}<circle cx="72" cy="-26" r="1.8" fill="${K}"/><circle cx="82" cy="-25" r="1.8" fill="${K}"/>`) +
-    `<path d="M50-21q13 1 17 12l5 10-7 4-7-9q-9-3-12-10z" fill="${suit}" ${o}/><path d="M65 3l7-4q6 0 9 3l-1 3 1 3q-7 4-12 1z" fill="${B}" ${o}/>` +
-    `<g transform="translate(21 -15) rotate(-80)"><path d="M-5 10h10v12H-5z" fill="${B}"/><circle cx="-13" cy="1" r="3" fill="${B}"/><circle cx="13" cy="1" r="3" fill="${B}"/><path d="M-13-4q0-14 13-14t13 14q0 19-13 20-13-1-13-20z" fill="${B}" ${o}/>${line('M-8-4l5 5M-3-4l-5 5M3-4l5 5M8-4l-5 5M0 1l1 4-2 0', K, 1.8)}<path d="M-4 9h8q0 3-3 3l-1 4q-4 0-3-4z" fill="${K}"/>${hair[who]}</g>`;
+const corpse = who => {
+  const dress = ladies.includes(who);
+  return (dress
+    ? `<path d="M132-11h26v4h-26zM130-6h28v4h-28z" fill="${B}"/><path d="M155-1q-1-13 1-24 4-5 7 1 0 8-2 13l4 2v3l-4 1v4zM166-1q-1-13 1-24 4-5 7 1 0 8-2 13l4 2v3l-4 1v4z" fill="${K}"/>
+      <path d="M36 0q-3-20 14-26 13-4 25 3 8-4 18-2 26 3 42 14l5 11z" fill="${K}"/><path d="M128-15l8 4 5 11h-6z" fill="${H}"/>${line('M76-23q-5 10-1 21M92-20q16 5 26 17M88-10q10 3 16 8M104-19q12 4 20 11M42-15q4-6 10-7', H, 1.3)}`
+    : `<path d="M94-15q30-2 60 0v15H94z" fill="${K}"/><path d="M151 0v-20q-1-9 5-10 7 0 7 9v21zM165 0v-20q-1-9 5-10 7 0 7 9v21z" fill="${K}"/>${line('M100-7h48M153-3h8M167-3h8M156-24q2-2 4 0M170-24q2-2 4 0', H, 1.3)}
+      <path d="M36 0q-3-20 13-26 26-9 43 4 9 7 9 22z" fill="${K}"/><path d="M46-22l5 7 6-9 1 11-7 2-8-5z" fill="${H}"/>${line('M92-21q-4 11 0 20M64-28q7 2 8 9M42-13q2-5 6-7', H, 1.3)}<circle cx="78" cy="-22" r="1.6" fill="${H}"/><circle cx="86" cy="-20" r="1.6" fill="${H}"/>`) +
+    `<path d="M52-19q12 0 16 11l5 9-8 4-7-9q-8-3-11-9z" fill="${K}"/>${line('M53-19q11 1 15 11l4 8M50-10q5 5 8 6', H, 1.3)}<path d="M65 4l7-4q7-1 10 3l-1 3q-8 4-13 2z" fill="${B}"/>${line('M74 3l6 1', K, 1)}` +
+    `<g transform="translate(20 -14) rotate(-82) scale(1.08)"><path d="M-6 8H6v14H-6z" fill="${H}"/><circle cx="-13" cy="1" r="3" fill="${H}"/><circle cx="13" cy="1" r="3" fill="${B}"/><path d="M-13-4q0-14 13-14t13 14q0 19-13 20-13-1-13-20z" fill="${B}"/><path d="M0-18q-13 0-13 14 0 19 13 20-6-16 0-34z" fill="${H}"/>${line('M-9-1q3 3 7 0M3-1q3 3 7 0M1 1l2 5-4 1M-4 11q4-3 8 0', K, 1.5)}${line('M-10-7q4-3 8 0M3-7q4-3 8 0', K, 2)}${hair[who]}</g>`;
 };
+// The painted cloud that every leading lady flies on.
+const puffs = `<path d="M8-4q-16-4-10-17 4-9 13-7-2-17 14-20 12-1 16 9 6-17 23-16 15 1 18 15 9-10 21-5 10 5 8 15 13-4 19 5 5 11-6 20z" fill="${E}"/>${line('M20-37q7-7 13 1M56-48q9-7 16 2M92-41q8-4 13 3', K, 1.4)}`;
+const cloud = `<path d="M8 0q-16-2-11-13 4-8 14-6 5-7 14-3 10-7 20-1 11-7 21 0 11-6 20 1 11-5 19 2 13-3 17 6 3 13-12 14z" fill="${E}"/>${line('M9-7q-3-6 4-7 6 1 4 6-3 2-5 0M107-6q-3-6 4-7 6 1 4 6-3 2-5 0M38-8q7-6 14 0M66-8q7-6 14 0', K, 1.4)}`;
 const bodies = {};
 export const victim = name => bodies[name] ||= `<g pointer-events="none" transform="translate(92 411)">${cut(corpse(name))}</g>`;
 export const hit = (id, s) => typeof objects[id].hit === 'function' ? objects[id].hit(s) : objects[id].sill && s.startsWith('sill') ? objects[id].sill : objects[id].hit;
