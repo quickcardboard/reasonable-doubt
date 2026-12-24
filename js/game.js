@@ -1,6 +1,6 @@
 import settings from './levels/index.js';
 import { budget, initial, investigate, rulesFor } from './engine.js';
-import { about, clock, cost, indirect, items, looks, replay, retell, verbs } from './world.js';
+import { about, clock, cost, indirect, items, looks, replay, retell, spoil, verbs } from './world.js';
 import { bars, crumb, hit, idle, objects, pin, portrait, puff, puppet, rooms, tear, victim, walker, wave } from './art.js';
 
 const $ = id => document.getElementById(id);
@@ -211,9 +211,8 @@ function panel() {
 
   if (state.mode === 'verdict') {
     const [title, text] = ending();
-    const early = result.secret && !done(level), good = result.won || result.secret && !early;
-    return `${result.secret && !early ? '<strong>Secret ending</strong>' : ''}<div class="top"><h2>${title}</h2></div><p>${text}</p>${early ? '<p>But that was not the job. Do the job first, and this ending will count.</p>' : ''}${meter(result.staged)}
-      <div class="row">${result.won && levels[state.job + 1] ? button('job ' + (state.job + 1), 'Next job', 'go') : ''}${good ? button('reset', 'Another way') : button('rework', 'Fix the scene', 'go')}${button('police', 'Hear it again')}</div>`;
+    return `${result.secret ? '<strong>Secret ending</strong>' : ''}<div class="top"><h2>${title}</h2></div><p>${text}</p>${meter(result.staged)}
+      <div class="row">${result.won && levels[state.job + 1] ? button('job ' + (state.job + 1), 'Next job', 'go') : ''}${result.won || result.secret ? button('reset', 'Another way') : button('rework', 'Fix the scene', 'go')}${button('police', 'Hear it again')}</div>`;
   }
 
   if (level.world && !state.view?.startsWith('s:')) return worldPanel();
@@ -273,14 +272,17 @@ function worldPanel() {
 
 function render() {
   clearTimeout(timer);
-  if (state.mode === 'probe' || state.mode === 'verdict') result = level.world ? retell(level, world().world) : investigate(level, state.scene);
+  if (state.mode === 'probe' || state.mode === 'verdict') {
+    result = level.world ? retell(level, world().world) : investigate(level, state.scene);
+    if (result.secret && !done(level)) result = spoil(result);
+  }
   // The way out of a job lives up here, so the panel never needs to scroll.
   $('help').innerHTML = state.mode === 'probe' ? '' : button('help', '?', 'icon ask', `aria-label="How to play" aria-expanded="${!!state.help}"`);
   document.body.dataset.help = !!state.help;
   $('nav').innerHTML = state.mode === 'menu' ? '<h1>Reasonable doubt</h1>' : button('up', icon.back, 'icon', `aria-label="${state.mode === 'brief' || state.mode === 'verdict' ? 'All jobs' : 'Back to the brief'}"`) +
     (state.mode === 'brief' ? '' : button('reset', icon.reset, 'icon', `aria-label="Start over" ${same() ? 'disabled' : ''}`));
   if (state.mode === 'verdict' && result.won) remember('done', level.id);
-  if (state.mode === 'verdict' && result.secret && done(level)) remember('secrets', `${level.id}.${result.secret}`);
+  if (state.mode === 'verdict' && result.secret) remember('secrets', `${level.id}.${result.secret}`);
   document.body.dataset.mode = state.mode;
   drawRoom();
   $('panel').innerHTML = panel();

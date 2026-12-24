@@ -292,6 +292,15 @@ export const replay = (level, moves) => moves.reduce((r, m) => act(level, r.worl
 
 export const looks = w => Object.fromEntries(Object.keys(w).map(id => [id, items[id].look(w[id], w)]));
 
+// Until the job is done, a secret ending is just another story that falls apart:
+// Crumb stops before the twist, and gives nothing away.
+export function spoil(r) {
+  const before = r.steps.at(-2), { at, staged } = r.steps.at(-1);
+  const last = { text: 'No, no. That cannot be right. I am missing something.', at, to: [], stage: 0, clear: null, staged,
+    points: before?.points || {}, cleared: before?.cleared || [] };
+  return { ...r, steps: [...r.steps.slice(0, -1), last], verdict: 'nobody', secret: null, breaker: r.steps.length - 1 };
+}
+
 // Crumb retells the evening in order. A level's story calls say() for each step
 // and returns a verdict, or 'secret:id' for another story that also holds together. If that is not the target, the last thing she said is
 // what broke the story. Small oddities do not stop her, but she counts them.

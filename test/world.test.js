@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { act, begin, replay, retell, verbs } from '../js/world.js';
+import { act, begin, replay, retell, spoil, verbs } from '../js/world.js';
 import { kitchens } from '../js/levels/kitchen.js';
 import { theatres } from '../js/levels/theatre.js';
 import { storms } from '../js/levels/storm.js';
@@ -99,4 +99,12 @@ test('the ship: the order of leans matters', () => {
   assert.ok(won('courier', 'cabin.close', 'porthole.open', 'tube.left', 'tube.right', 'cabin.open', 'tube.right'));
   assert.ok(!won('courier', 'porthole.open', 'tube.left', 'tube.right')); // he leaves without it
   assert.ok(won('locked', 'porthole.open', 'tube.left', 'cabin.open', 'tube.right', 'tube.left', 'cabin.close', 'tube.right'));
+});
+test('before the job is done, a secret ending gives nothing away', () => {
+  for (const l of [...kitchens, ...theatres, ...storms, ...ships]) for (const { r } of all[l.id].filter(a => a.r.secret)) {
+    const s = spoil(r);
+    assert.ok(r.steps.length > 1, `${l.id} ${r.secret} has nothing to stop short of`);
+    assert.ok(s.verdict === 'nobody' && !s.secret && !s.won && s.steps.length === r.steps.length);
+    assert.ok(!s.steps.some(x => x.text === r.steps.at(-1).text));
+  }
 });
