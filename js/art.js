@@ -56,11 +56,11 @@ const bust = {
     ${line('M21 38q4-4 8-1M39 37q5-3 8 1', K, 3)}<circle cx="26" cy="41" r="1.7" fill="${K}"/><circle cx="43" cy="41" r="1.7" fill="${K}"/>
     <path d="M1 35q9-8 15-9 1-17 18-17t18 17q8 2 15 10-15-5-33-4T1 35z" fill="${K}"/>${line('M18 25q16-5 32 0M19 21q15-5 30 0M8 32q24-7 50 0', H, 1.2)}<path d="M50 24q2-10 11-11-1 10-11 11z" fill="${H}"/>`,
 };
-export const portrait = (s, x, part, cleared) => `<g opacity="${cleared ? .4 : 1}">${cut(`<path d="M${x} 92V34q0-9 8-10 2-12 14-14h64q12 2 14 14 8 1 8 10v58z" fill="${L}"/>`)}
-  ${gouges(x + 8, 14, 92, 72, { count: 22, len: 18, fill: T, angle: -28 })}
-  <svg x="${x - 5}" y="3" width="70" height="89" viewBox="-2 3 70 89">${cut(bust[s.id])}</svg>
-  <text class="name" x="${x + 81}" y="46" text-anchor="middle">${s.name}</text><text class="tag" x="${x + 81}" y="61" text-anchor="middle">${part}</text></g>
-  ${cleared ? `<g transform="rotate(-9 ${x + 54} 50)">${cut(`<rect x="${x + 10}" y="36" width="88" height="27" fill="${R}"/>`)}<text class="stamp" x="${x + 54}" y="55" text-anchor="middle">Cleared</text></g>` : ''}`;
+export const portrait = (s, x, part, cleared) => `<g opacity="${cleared ? .4 : 1}">${cut(`<path d="M${x} 92V48q0-8 8-9 2-11 14-13h64q12 2 14 13 8 1 8 9v44z" fill="${L}"/>`)}
+  ${gouges(x + 8, 30, 92, 56, { count: 18, len: 18, fill: T, angle: -28 })}
+  <svg x="${x - 5}" y="20" width="57" height="72" viewBox="-2 3 70 89">${cut(bust[s.id])}</svg>
+  <text class="name" x="${x + 78}" y="57" text-anchor="middle">${s.name}</text><text class="tag" x="${x + 78}" y="72" text-anchor="middle">${part}</text></g>
+  ${cleared ? `<g transform="rotate(-9 ${x + 54} 60)">${cut(`<rect x="${x + 10}" y="46" width="88" height="27" fill="${R}"/>`)}<text class="stamp" x="${x + 54}" y="65" text-anchor="middle">Cleared</text></g>` : ''}`;
 
 export const crumb = `<svg class="crumb" viewBox="0 0 76 84" aria-hidden="true">${cut(`<path d="M0 84V14Q2 2 14 0h48q12 2 14 14v70z" fill="${T}"/>`)}${gouges(4, 4, 68, 76, { count: 20, len: 18, fill: L, angle: -28 })}${cut(`
   <path d="M4 88q0-20 18-24l16 8 16-8q18 4 18 24z" fill="${K}"/><path d="M20 66l-6-12 14 8 10 14 10-14 14-8-6 12-18 22z" fill="${D}"/>${line('M15 56l23 26 23-26', H, 1.4)}

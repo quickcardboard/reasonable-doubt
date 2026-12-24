@@ -35,7 +35,8 @@ const actions = {
   setting: n => set({ setting: +n }),
   job: n => { level = levels[+n]; set({ mode: 'brief', job: +n, ...fresh() }); },
   start: () => set({ mode: 'stage', view: null }),
-  brief: () => set({ mode: 'brief' }),
+  // One step back: a verdict or a brief goes to the menu, the room to its brief.
+  up: () => state.mode === 'brief' || state.mode === 'verdict' ? actions.menu() : set({ mode: 'brief', view: null }),
   rules: (page = 0) => set({ view: 'rules:' + page }),
   back: () => set({ view: null }),
   reset: () => set({ mode: 'stage', ...fresh() }),
@@ -59,6 +60,11 @@ function set(patch) {
 
 const button = (act, label, cls = '', extra = '') =>
   `<button class="${cls}" data-do="${act}" ${extra}>${label}</button>`;
+
+const icon = {
+  back: '<svg viewBox="0 0 24 24"><path d="M10.5 5L3.5 12l7 7M4 12h16.5"/></svg>',
+  reset: '<svg viewBox="0 0 24 24"><path d="M5.5 8.5a8 8 0 1 1-1.4 5M5 3.5v5.3h5.4"/></svg>',
+};
 
 function drawRoom() {
   const probing = state.mode === 'probe';
@@ -86,14 +92,14 @@ function drawRoom() {
     const [x, y] = pin(a, scene[a]), tx = cardX(level.suspects.findIndex(p => p.id === t)) + 54;
     return `<path class="string ${s === now ? '' : 'old'}" d="M${x} ${y}Q${(x + tx) / 2 + 12} ${(y + 93) / 2 + 16} ${tx} 93"/>`;
   }))).join('');
-  $('room').setAttribute('viewBox', state.mode === 'menu' ? '0 236 360 204' : state.mode === 'brief' ? '0 100 360 340' : '0 0 360 440');
+  $('room').setAttribute('viewBox', state.mode === 'menu' ? '0 236 360 204' : state.mode === 'brief' ? '0 100 360 340' : '0 16 360 424');
   $('live').innerHTML =
     level.suspects.map((s, i) => {
       const n = steps.at(-1)?.points[s.id] || 0;
       return `<g class="obj ${state.view === 's:' + s.id && live ? 'sel' : ''}" data-do="who ${s.id}" ${live ? 'tabindex="0" role="button"' : ''} aria-label="${s.full}, ${s.role}">
         ${portrait(s, cardX(i), part(s.id), cleared.includes(s.id))}
         <rect x="${cardX(i)}" y="90" width="108" height="6" fill="#071f22"/><rect x="${cardX(i)}" y="90" width="${Math.min(1, n / 9) * 108}" height="6" fill="#ff5340"/>
-        <rect class="hit" x="${cardX(i)}" y="8" width="108" height="88"/></g>`;
+        <rect class="hit" x="${cardX(i)}" y="20" width="108" height="76"/></g>`;
     }).join('') +
     ['rug'].map(thing).join('') + victim(level.victim) +
     Object.keys(objects).filter(id => id !== 'rug').map(thing).join('') +
@@ -204,8 +210,8 @@ function render() {
   if (state.mode === 'probe' || state.mode === 'verdict') result = level.world ? retell(level, world().world) : investigate(level, state.scene);
   const n = left();
   // The way out of a job lives up here, so the panel never needs to scroll.
-  $('nav').innerHTML = state.mode === 'menu' ? '<h1>Reasonable doubt</h1>' : button('menu', 'All jobs', 'x') +
-    (state.mode === 'brief' ? '' : button('brief', 'Brief', 'x') + (same() ? '' : button('reset', 'Start over', 'x')));
+  $('nav').innerHTML = state.mode === 'menu' ? '<h1>Reasonable doubt</h1>' : button('up', icon.back, 'icon', `aria-label="${state.mode === 'brief' || state.mode === 'verdict' ? 'All jobs' : 'Back to the brief'}"`) +
+    (state.mode === 'brief' ? '' : button('reset', icon.reset, 'icon', `aria-label="Start over" ${same() ? 'disabled' : ''}`));
   $('stats').innerHTML = state.mode === 'stage' ? `<span>${n} action${n === 1 ? '' : 's'}</span>${level.bag ? `<span>Bag: ${budget(level, state.scene).bag}</span>` : ''}` : '';
   if (state.mode === 'verdict' && result.won) remember('done', level.id);
   if (state.mode === 'verdict' && result.secret) remember('secrets', `${level.id}.${result.secret}`);
