@@ -11,12 +11,14 @@
 <body>
 <main>
   <header>
-    <h1>Reasonable doubt</h1>
+    <nav id="nav"><h1>Reasonable doubt</h1></nav>
     <div id="stats"></div>
   </header>
-  <svg id="room" viewBox="0 0 360 440" role="group" aria-label="The study"></svg>
-  <section id="panel" aria-live="polite"></section>
-  <footer id="ends"></footer>
+  <svg id="room" viewBox="0 0 360 440" preserveAspectRatio="xMidYMax meet" role="group" aria-label="The study"></svg>
+  <div id="paper">
+    <section id="panel" aria-live="polite"></section>
+    <footer id="ends"></footer>
+  </div>
 </main>
 <script type="module" src="js/game.js"></script>
 </body>

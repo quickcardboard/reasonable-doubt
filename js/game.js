@@ -12,7 +12,7 @@ let level = levels[0];
 // scene: chosen options, for jobs that use engine.js.
 // moves: everything done so far, for jobs that use world.js.
 const fresh = () => ({ scene: level.world ? {} : initial(level), moves: [], view: null, step: 0 });
-let state = { mode: 'menu', job: 0, ...fresh() };
+let state = { mode: 'menu', job: 0, setting: 0, ...fresh() };
 const world = () => replay(level, state.moves);
 const look = () => level.world ? looks(world().world) : state.scene;
 let result = null, timer = 0;
@@ -31,11 +31,12 @@ const rules = () => ruleList.get(level) || ruleList.set(level, rulesFor(level)).
 const keyRules = () => rules().filter(r => level.key.includes(r[0]));
 
 const actions = {
-  menu: () => set({ mode: 'menu', view: null }),
+  menu: () => set({ mode: 'menu', view: null, setting: settings.findIndex(s => s.jobs.includes(level)) }),
+  setting: n => set({ setting: +n }),
   job: n => { level = levels[+n]; set({ mode: 'brief', job: +n, ...fresh() }); },
   start: () => set({ mode: 'stage', view: null }),
   brief: () => set({ mode: 'brief' }),
-  rules: () => set({ view: 'rules' }),
+  rules: (page = 0) => set({ view: 'rules:' + page }),
   back: () => set({ view: null }),
   reset: () => set({ mode: 'stage', ...fresh() }),
   do: move => set({ moves: [...state.moves, move], view: null }),
@@ -54,7 +55,6 @@ function set(patch) {
   state = { ...state, ...patch };
   render();
   if (focus) document.querySelector(`[data-do="${CSS.escape(focus)}"]`)?.focus({ preventScroll: true });
-  if (patch.mode) scrollTo(0, 0);
 }
 
 const button = (act, label, cls = '', extra = '') =>
@@ -120,11 +120,15 @@ const same = () => level.world ? !state.moves.length : level.objects.every(o => 
 const money = r => '£' + (level.fee - (r.framed ? 0 : r.staged * 1000)).toLocaleString('en-GB');
 
 function panel() {
-  if (state.mode === 'menu') return settings.map(s => `<h2>${s.name}</h2><p>${s.blurb}</p><div class="opts">${s.jobs.map(l =>
-    button('job ' + levels.indexOf(l), `<span>${l.title}<em>${l.tease}</em></span><small>${l.secrets ? `${found(l)} of ${l.secrets.length + 1} endings` : saved.done.includes(l.id) ? 'Solved' : ''}</small>`)).join('')}</div>`).join('');
+  if (state.mode === 'menu') {
+    const s = settings[state.setting];
+    return `<div class="row tabs">${settings.map((x, i) => button('setting ' + i, x.name, '', `aria-pressed="${x === s}"`)).join('')}</div>
+      <p>${s.blurb}</p><div class="opts">${s.jobs.map(l =>
+      button('job ' + levels.indexOf(l), `<span>${l.title}<em>${l.tease}</em></span><small>${l.secrets ? `${found(l)} of ${l.secrets.length + 1} endings` : saved.done.includes(l.id) ? 'Solved' : ''}</small>`)).join('')}</div>`;
+  }
 
-  if (state.mode === 'brief') return `<h2>${level.title}</h2>${level.brief.map(p => `<p>${p}</p>`).join('')}
-    <div class="row">${button('start', 'Enter the room', 'go')}${button('menu', 'All jobs', 'x')}</div>`;
+  if (state.mode === 'brief') return `<h2>${level.title}</h2>${level.brief.map(p => `<p>${p}</p>`).join('')}${level.how ? `<p>${level.how}</p>` : ''}
+    <div class="row">${button('start', 'Enter the room', 'go')}</div>`;
 
   if (state.mode === 'probe') {
     const s = result.steps[state.step];
@@ -137,15 +141,18 @@ function panel() {
     const [title, text] = ending();
     return `${result.secret ? '<strong>Secret ending</strong>' : ''}<div class="top"><h2>${title}</h2></div><p>${text}</p>${meter(result.staged)}
       ${result.breaker >= 0 ? `<ul class="log"><li class="broke">Where it went wrong: “${result.steps[result.breaker].text}”</li></ul>` : ''}
-      <div class="row">${result.won && levels[state.job + 1] ? button('job ' + (state.job + 1), 'Next job', 'go') : ''}${button('rework', result.won || result.secret ? 'Try another way' : 'Fix the scene', result.won ? '' : 'go')}${result.won ? button('menu', 'All jobs', 'x') : button('reset', 'Start over')}</div>
-      <details><summary>Crumb’s full reasoning</summary><ol>${result.steps.map(s =>
-        `<li>${s.text}${s.stage ? ` <strong>Staged +${s.stage}</strong>` : ''}</li>`).join('')}</ol></details>`;
+      <div class="row">${result.won && levels[state.job + 1] ? button('job ' + (state.job + 1), 'Next job', 'go') : ''}${button('rework', result.won || result.secret ? 'Try another way' : 'Fix the scene', result.won ? '' : 'go')}${button('police', 'Hear it again')}</div>`;
   }
 
   if (level.world && !state.view?.startsWith('s:')) return worldPanel();
   const close = button('back', 'Close', 'x');
-  if (state.view === 'rules') return `<div class="top"><h2>How Crumb thinks</h2>${close}</div>
-    <p>Everything that can matter in this job:</p><ul>${rules().map(r => `<li>${level.key.includes(r[0]) ? `<strong>${r[1]}</strong>` : r[1]}</li>`).join('')}</ul>`;
+  if (state.view?.startsWith('rules')) {
+    // Four to a page, so the list never scrolls.
+    const page = +state.view.slice(6), pages = Math.ceil(rules().length / 4);
+    return `<div class="top"><h2>How Crumb thinks</h2>${close}</div>
+      <ul>${rules().slice(page * 4, page * 4 + 4).map(r => `<li>${level.key.includes(r[0]) ? `<strong>${r[1]}</strong>` : r[1]}</li>`).join('')}</ul>
+      ${pages > 1 ? button('rules ' + (page + 1) % pages, `More rules (${page + 1} of ${pages})`) : ''}`;
+  }
 
   const [kind, id] = (state.view || '').split(':');
   if (kind === 's') {
@@ -166,8 +173,7 @@ function panel() {
   return `<h2>Frame ${suspect(level.target).full}</h2>
     <p>Tap anything cream to change it, or a suspect for their file. Crumb cries foul at ${level.stagedLimit} signs of staging.</p>
     <div class="row">${button('police', 'Call the police', 'go')}${button('rules', 'How Crumb thinks')}</div>
-    <p class="key">${keyRules().map(r => r[1]).join(' ')}</p>
-    <div class="row">${button('menu', 'All jobs', 'x')}${button('brief', 'Read the brief', 'x')}${same() ? '' : button('reset', 'Reset the room', 'x')}</div>`;
+    <p class="key">${keyRules().map(r => r[1]).join(' ')}</p>`;
 }
 
 // The titles of this job's endings: always on screen, always the same, as clues.
@@ -190,18 +196,20 @@ function worldPanel() {
   }
   return `<h2>${clock(w.clock.time)}${w.clock.time >= level.found ? '. The cocoa is here' : ''}</h2>
     ${notes.length ? `<ul class="notes">${notes.map(n => `<li>${n}</li>`).join('')}</ul>` : `<p>${level.goal} Tap anything cream.${level.items.some(id => indirect(level, w, id)) ? ' Anything <b class="stone">grey</b> only changes when something else happens.' : ''}</p>`}
-    <div class="row">${button('police', 'Call the police', 'go')}${button('undo', 'Undo', '', state.moves.length ? '' : 'disabled')}</div>
-    <p class="key">${level.how}</p>
-    <div class="row">${button('menu', 'All jobs', 'x')}${button('brief', 'Read the brief', 'x')}${same() ? '' : button('reset', 'Start over', 'x')}</div>`;
+    <div class="row">${button('police', 'Call the police', 'go')}${button('undo', 'Undo', '', state.moves.length ? '' : 'disabled')}</div>`;
 }
 
 function render() {
   clearTimeout(timer);
   if (state.mode === 'probe' || state.mode === 'verdict') result = level.world ? retell(level, world().world) : investigate(level, state.scene);
   const n = left();
-  $('stats').innerHTML = state.mode === 'stage' ? `<span>${n} action${n === 1 ? '' : 's'}</span>${level.bag ? `<span>Bag: ${budget(level, state.scene).bag} free</span>` : ''}` : '';
+  // The way out of a job lives up here, so the panel never needs to scroll.
+  $('nav').innerHTML = state.mode === 'menu' ? '<h1>Reasonable doubt</h1>' : button('menu', 'All jobs', 'x') +
+    (state.mode === 'brief' ? '' : button('brief', 'Brief', 'x') + (same() ? '' : button('reset', 'Start over', 'x')));
+  $('stats').innerHTML = state.mode === 'stage' ? `<span>${n} action${n === 1 ? '' : 's'}</span>${level.bag ? `<span>Bag: ${budget(level, state.scene).bag}</span>` : ''}` : '';
   if (state.mode === 'verdict' && result.won) remember('done', level.id);
   if (state.mode === 'verdict' && result.secret) remember('secrets', `${level.id}.${result.secret}`);
+  document.body.dataset.mode = state.mode;
   drawRoom();
   $('panel').innerHTML = panel();
   $('ends').innerHTML = endings();

@@ -17,9 +17,10 @@ const sprig = (x, y, m) => { const q = v => x + m * v; return `
 const book = (x, y, w, h, lean = 0) => `<g transform="rotate(${lean} ${x} 197)"><rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${K}"/>${line(`M${x + 2} ${y + 6}h${w - 4}M${x + 2} ${y + 9}h${w - 4}M${x + 2} ${y + h - 6}h${w - 4}`, H, 1)}</g>`;
 const drawer = (x, y) => `<rect x="${x}" y="${y}" width="32" height="17" fill="${D}"/>${line(`M${x + 3} ${y + 3}h26v11h-26z`, L, 1)}<circle cx="${x + 16}" cy="${y + 9}" r="2.2" fill="${H}"/>`;
 
-export const backdrop = cut(`
+// Plain walls and floor either side, for when the room is narrower than the screen.
+export const backdrop = `<path d="M-900-900h2160v1206H-900z" fill="${T}"/><path d="M-900 303h2160v30H-900z" fill="${D}"/><path d="M-900 331h2160v107H-900z" fill="${K}"/><path d="M-900 437h2160v20H-900z" fill="${P}"/>` + cut(`
   <rect x="-5" y="-5" width="370" height="450" fill="${T}"/>
-  ${[0, 1, 2, 3, 4].flatMap(r => [0, 1, 2, 3, 4, 5, 6].map(c => sprig(c * 58 + (r % 2 ? 29 : 0) + 6, 128 + r * 46, (r + c) % 2 ? 1 : -1))).join('')}
+  ${[0, 1, 2, 3, 4].flatMap(r => [-2, -1, 0, 1, 2, 3, 4, 5, 6, 7, 8].map(c => sprig(c * 58 + (r % 2 ? 29 : 0) + 6, 128 + r * 46, (r + c) & 1 ? 1 : -1))).join('')}
   <path d="M100 140L150 128 366 392V445H226L100 234z" fill="${H}" opacity=".24"/>
   <rect x="-5" y="306" width="370" height="27" fill="${D}"/><rect x="-5" y="303" width="370" height="4" fill="${L}"/>
   ${[0, 1, 2, 3, 4, 5].map(i => line(`M${i * 64 + 4} 312h52v15h-52z`, L, 1.2)).join('')}
