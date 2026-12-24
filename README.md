@@ -3,8 +3,8 @@
 A dark comedy puzzle game for phones, played backwards: you are paid to stage a
 crime scene and frame someone, then you watch a detective reason through it.
 
-This is a prototype with four settings: an easy kitchen, a theatre, a trickier
-storm (all on a new core), and a study on the original rules. It exists to answer one question: is watching the
+This is a prototype with three settings: an easy kitchen, a theatre and a
+trickier storm. A fourth, the study, uses the original rules and is hidden. It exists to answer one question: is watching the
 detective work through your scene tense and funny?
 
 ## Play

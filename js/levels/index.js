@@ -58,5 +58,10 @@ export default [
   { id: 'kitchen', name: 'Kitchen', blurb: 'Start here. Things in a room affect each other, and one of them is a cat.', jobs: kitchens },
   { id: 'theatre', name: 'Theatre', blurb: 'Whatever goes up must come down, and the order you do things in matters.', jobs: theatres },
   { id: 'storm', name: 'Storm', blurb: 'Trickier. A storm gets into everything, and the order you do things in matters. Play these in any order.', jobs: storms },
+];
+
+// Not on the menu for now: these jobs use the original rules. To bring them
+// back, add this to the list above.
+export const hidden = [
   { id: 'study', name: 'Study', blurb: 'One room, one family, many regrettable evenings. These use the original rules. Play them in any order.', jobs: study },
 ];

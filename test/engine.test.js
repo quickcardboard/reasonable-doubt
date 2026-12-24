@@ -1,9 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import settings from '../js/levels/index.js';
+import { hidden } from '../js/levels/index.js';
 import { initial, investigate, RULES, rulesFor, scenes } from '../js/engine.js';
 
-const levels = settings.flatMap(s => s.jobs).filter(l => !l.world);
+const levels = hidden.flatMap(s => s.jobs);
 const all = Object.fromEntries(levels.map(l =>
   [l.id, [...scenes(l)].map(scene => ({ scene, r: investigate(l, scene) }))]));
 const wins = id => all[id].filter(a => a.r.won);
