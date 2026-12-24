@@ -1,6 +1,6 @@
 import settings from './levels/index.js';
 import { budget, initial, investigate, rulesFor } from './engine.js';
-import { clock, cost, FOUND, items, looks, replay, retell, verbs } from './world.js';
+import { about, clock, cost, items, looks, replay, retell, verbs } from './world.js';
 import { backdrop, crumb, hit, idle, objects, pin, portrait, tear, victim } from './art.js';
 
 const $ = id => document.getElementById(id);
@@ -13,7 +13,7 @@ let level = levels[0];
 // moves: everything done so far, for jobs that use world.js.
 const fresh = () => ({ scene: level.world ? {} : initial(level), moves: [], view: null, step: 0 });
 let state = { mode: 'menu', job: 0, ...fresh() };
-const world = () => replay(state.moves);
+const world = () => replay(level, state.moves);
 const look = () => level.world ? looks(world().world) : state.scene;
 let result = null, timer = 0;
 // Which jobs this player has solved.
@@ -68,11 +68,12 @@ function drawRoom() {
     const { draw } = objects[id];
     const o = level.objects.find(o => o.id === id);
     // Things that are not part of this job are furniture.
-    if (!o) return idle[id] && !level.absent?.includes(id) ? `<g class="idle">${draw(idle[id])}</g>` : '';
+    const plain = level.furniture?.[id] === undefined ? idle[id] : level.furniture[id];
+    if (!o) return plain ? `<g class="idle">${draw(plain)}</g>` : '';
     const [x, y, w, h] = hit(id, scene[id]);
     const touched = scene[id] !== o.options[0].id;
-    // A changed item keeps a cream edge for as long as it can still be used.
-    const usable = live && (level.world ? left() > 0 && verbs(world().world, id).length : o.options.length > 1);
+    // A changed item keeps a cream glint for as long as it can still be used.
+    const usable = live && (level.world ? left() > 0 && verbs(level, world().world, id).length : o.options.length > 1);
     const cls = (touched ? 'touched ' : '') + (usable ? 'usable ' : '') + (state.view === 'o:' + id && live ? 'sel' : now?.at.includes(id) ? 'look' : '');
     return `<g class="obj ${cls}" data-do="look ${id}" ${live ? 'tabindex="0" role="button"' : ''} aria-label="${o.name}${touched ? ', changed' : ''}">${draw(scene[id])}
       <rect class="hit" x="${x}" y="${y}" width="${w}" height="${h}" rx="6"/></g>`;
@@ -95,7 +96,7 @@ function drawRoom() {
     tear + `<g pointer-events="none">${strings}</g>`;
 }
 
-const meter = n => `<span class="meter" role="img" aria-label="Looks staged: ${n} of ${level.stagedLimit}">Looks staged ${
+const meter = n => !level.stagedLimit ? '' : `<span class="meter" role="img" aria-label="Looks staged: ${n} of ${level.stagedLimit}">Looks staged ${
   Array.from({ length: level.stagedLimit }, (_, i) => `<i class="${i < n ? 'on' : ''}"></i>`).join('')}</span>`;
 
 function ending() {
@@ -168,14 +169,14 @@ const left = () => level.world ? level.actions - state.moves.reduce((n, m) => n 
 function worldPanel() {
   const { world: w, notes } = world();
   if (state.view?.startsWith('o:')) {
-    const id = state.view.slice(2), can = verbs(w, id);
-    return `<div class="top"><h2>${items[id].name}</h2>${button('back', 'Close', 'x')}</div><p>${items[id].about}</p>
+    const id = state.view.slice(2), can = verbs(level, w, id);
+    return `<div class="top"><h2>${items[id].name}</h2>${button('back', 'Close', 'x')}</div><p>${about(level, w, id)}</p>
       <div class="opts">${can.map(v => {
         const n = v.cost || 1, ok = n <= left();
-        return button(`do ${id}.${v.id}`, `<span>${typeof v.label === 'function' ? v.label(w) : v.label}</span><small>${ok ? `${n} action${n > 1 ? 's' : ''}` : 'Not enough actions'}</small>`, '', ok ? '' : 'disabled');
-      }).join('') || '<p>There is nothing more to do here.</p>'}</div>`;
+        return button(`do ${id}.${v.id}`, `<span>${typeof v.label === 'function' ? v.label(w, level) : v.label}</span><small>${ok ? `${n} action${n > 1 ? 's' : ''}` : 'Not enough actions'}</small>`, '', ok ? '' : 'disabled');
+      }).join('') || '<p>You cannot change this directly right now.</p>'}</div>`;
   }
-  return `<h2>${clock(w.clock.time)}${w.clock.time >= FOUND ? '. The cocoa is here' : ''}</h2>
+  return `<h2>${clock(w.clock.time)}${w.clock.time >= level.found ? '. The cocoa is here' : ''}</h2>
     ${notes.length ? `<ul class="notes">${notes.map(n => `<li>${n}</li>`).join('')}</ul>` : `<p>${level.goal} Tap anything cream.</p>`}
     <div class="row">${button('police', 'Call the police', 'go')}${button('undo', 'Undo', '', state.moves.length ? '' : 'disabled')}</div>
     <p class="key">${level.how}</p>

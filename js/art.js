@@ -72,7 +72,7 @@ const glass = (x, lip) => `<path d="M${x} 261h18q1 14-6 19l-1 11 6 4v2H${x + 1}v
 const boot = (x, y) => `<g transform="translate(${x} ${y}) rotate(80)"><path d="M-5-8q5-6 10 0 2 9-2 16h-6q-4-8-2-16zM-4 11h8q1 8-4 8t-4-8z" fill="${E}"/>${line('M-3-6h6M-3-2h6M-3 2h5', K, 1.2)}</g>`;
 const shards = (x, y) => `<path d="M${x} ${y}l9-11 4 13zM${x + 18} ${y + 2}l5-13 7 11-5 3zM${x + 36} ${y}l11-9-1 12z" fill="${E}"/>`;
 const hands = { t840: [250, 240], t900: [270, 0], t915: [277, 90], t945: [292, 270], ticking: [280, 200],
-  n525: [262, 270], n540: [270, 0], n555: [277, 90], n570: [285, 180] };
+  n525: [262, 270], n540: [270, 0], n555: [277, 90], n570: [285, 180], n585: [292, 270] };
 
 // hit: tappable box [x, y, w, h]. pin: where red string attaches.
 const drawn = {
@@ -96,7 +96,7 @@ const drawn = {
      (s === 'intact' ? line('M203 284q-12 2-11 9t4 8-4 8 4 8-2 9', E, 2.4) : line('M203 284q-11 2-10 11M190 318q5 3 2 8 0 5 6 6', E, 2.4) +
        `<g transform="translate(216 314) ${s === 'left' ? 'scale(-1 1)' : ''}"><path d="M-7 8L14-9l1 3L-4 11zM-7-4L14 12l1-3L-4-7z" fill="${P}"/><circle cx="-11" cy="11" r="5" fill="none" stroke="${E}" stroke-width="3"/><circle cx="-11" cy="-7" r="5" fill="none" stroke="${E}" stroke-width="3"/></g>`) },
   diary: { hit: [298, 238, 52, 50], draw: s => `<path d="M301 287l7-29h33l7 29z" fill="${E}"/>${shade('M301 287l1-4h45l1 4z')}${line('M313 255v6M319 255v6M325 255v6M331 255v6M337 255v6', H, 1.8)}` + (s !== 'blank' ? `<text x="324.5" y="280" text-anchor="middle" class="ink">${s === 'victor' ? 'V. 9' : 'O.'}</text>` : line('M311 267h27M310 272h29M309 277h31', K, 1)) },
-  rug: { hit: [112, 334, 130, 50], pin: [170, 350], draw: s => `<g class="trim">${line(Array.from({ length: 13 }, (_, i) => `M${64 - Math.round(Math.sin(i / 12 * 3.14) * 12)} ${364 + i * 4}l-9 ${i - 6 >> 1}M${296 + Math.round(Math.sin(i / 12 * 3.14) * 12)} ${364 + i * 4}l9 ${i - 6 >> 1}`).join(''), E, 1.6)}</g>
+  rug: { hit: [112, 334, 130, 50], pin: [170, 350], draw: s => `${line(Array.from({ length: 13 }, (_, i) => `M${64 - Math.round(Math.sin(i / 12 * 3.14) * 12)} ${364 + i * 4}l-9 ${i - 6 >> 1}M${296 + Math.round(Math.sin(i / 12 * 3.14) * 12)} ${364 + i * 4}l9 ${i - 6 >> 1}`).join(''), E, 1.6)}
      <ellipse cx="180" cy="388" rx="126" ry="42" fill="${L}"/><ellipse cx="180" cy="388" rx="120" ry="38.5" fill="none" stroke="${E}" stroke-width="2.6"/><ellipse cx="180" cy="388" rx="98" ry="27" fill="${s.startsWith('wet') ? D : T}"/>${s.startsWith('wet') ? line('M92 372q14-8 30-9M238 366q22 3 32 12M96 408q16 8 34 10M226 414q20-1 34-9M150 418h22', '#9cc7b8', 2.2) : ''}
      ${Array.from({ length: 20 }, (_, i) => { const a = i / 20 * 6.283, x = (180 + 108 * Math.cos(a)).toFixed(1), y = (388 + 32 * Math.sin(a)).toFixed(1); return `<path d="M${x} ${y}m-6 2q6-10 12 0z" fill="${H}"/>`.replace(/M(\S+) (\S+)m-6 2/, (_, p, q) => `M${p - 6} ${+q + 2}`); }).join('')}` +
      (s.endsWith('mud') ? boot(136, 360) + boot(162, 352) + boot(190, 360) + boot(216, 353) : '') },
@@ -112,14 +112,29 @@ const drawn = {
     return (s.startsWith('lit') ? `<circle cx="108" cy="${y - 8}" r="30" fill="${P}" opacity=".13"/><path d="M108 ${y - 19}q8 9 5 15-5 5-10 0-3-6 5-15z" fill="#ff9a1f"/>` : line(`M108 ${y - 4}q-6-6 0-11t0-11`, '#9cc7b8', 1.8)) +
       `${line(`M108 ${y}v-5`, H, 2)}<path d="M102 ${y}q6 3 12 0v${h}h-12z" fill="${E}"/>${shade(`M109 ${y + 1}l5-1v${h}h-5z`)}<path d="M101 ${y}q4 0 4 8-3 4-5-1z" fill="${E}"/><path d="M90 288h36l-5 8H95z" fill="${E}"/>${line('M95 291h26', K, 1.2)}<circle cx="129" cy="288" r="4" fill="none" stroke="${E}" stroke-width="2.4"/>`;
   } },
-  parrot: { hit: [186, 208, 104, 80], pin: [226, 262], draw: s => `<path d="M206 283h40l4 5h-48zM224 272h4v12h-4z" fill="${E}"/><path d="M206 270h40v4h-40z" fill="${E}"/>
+  parrot: { hit: [186, 208, 104, 80], pin: [226, 262], draw: s => s.startsWith('hall') ? `<path d="M206 283h40l4 5h-48zM224 272h4v12h-4z" fill="${E}"/><path d="M206 270h40v4h-40z" fill="${E}"/>${line('M214 281q4-5 9-3M236 282q3-4 8-2', E, 1.6)}` : `<path d="M206 283h40l4 5h-48zM224 272h4v12h-4z" fill="${E}"/><path d="M206 270h40v4h-40z" fill="${E}"/>
      <path d="M219 244q1-11 13-10 11 2 9 15 1 14-8 23l-7 15-5-1 3-15q-8-10-5-27z" fill="${E}"/><path d="M238 240q9 1 7 10-3 1-7-4z" fill="${R}"/>${shade('M221 250q8 6 6 22l-3 0q-7-9-3-22z')}${line('M223 254q5 6 3 14M222 235l-5-6M226 233l-2-8M230 232l1-7', E, 2)}${line('M224 253q5 7 3 15M229 252q3 8 1 16', K, 1.3)}<circle cx="234" cy="242" r="2" fill="${K}"/>
      <path d="M${250 - 4} 238l8-12h${s.length * 6.4 + 12}v-17h-${s.length * 6.4 + 20}v20z" fill="${E}"/><text x="${246 + (s.length * 6.4 + 20) / 2}" y="222" text-anchor="middle" class="ink">${s}</text>` },
+};
+// Light catching an item: shown on things that have been changed but can still be used.
+const glint = {
+  window: s => 'M24 221v-60q1-24 24-29' + (s === 'open' ? 'M9 157v66M97 163v56' : ''),
+  clock: () => 'M131 169q-7-22 14-35',
+  ledger: s => s === 'shelf' ? 'M295 165v19' : 'M252 272q8-5 17-1',
+  glasses: s => (s === 'two' ? [17, 43] : [30]).map(x => `M${x + 4} 264q0 9 4 13`).join(''),
+  ashtray: () => 'M91 287l4 6',
+  phone: () => 'M203 259q1-9 13-10M206 284q0-5 6-8',
+  diary: () => 'M306 283l5-22',
+  rug: () => 'M66 374q20-20 72-26M294 402q-20 18-68 25',
+  hankie: s => s === 'none' ? '' : 'M264 402l12-5',
+  trophy: s => s.startsWith('sill') ? 'M43 189q0 11 5 17' : 'M31 379q0 13 6 21',
+  candle: s => { const h = 34 - s.slice(3) * 9; return `M105 ${293 - h}v${h - 5}M95 290h9`; },
+  parrot: s => s.startsWith('hall') ? 'M210 272h12' : 'M222 249q-2 10 4 18',
 };
 const memo = new Map();
 export const objects = Object.fromEntries(Object.entries(drawn).map(([id, o]) => [id, { ...o, draw: s => {
   const k = id + s;
-  if (!memo.has(k)) memo.set(k, cut(o.draw(s)));
+  if (!memo.has(k)) memo.set(k, cut(o.draw(s) + `<g class="glint">${line(glint[id](s) || 'M0 0h0', P, 3)}</g>`));
   return memo.get(k);
 } }]));
 

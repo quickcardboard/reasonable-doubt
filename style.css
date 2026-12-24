@@ -41,8 +41,7 @@ ul,ol{margin:8px 0;padding-left:20px}li{margin:5px 0}
 .obj{cursor:pointer;color:var(--paper)}
 .idle{color:#3f8a80}
 .obj.touched{color:var(--orange)}
-.obj.touched.usable path[fill=currentColor]{stroke:var(--paper);stroke-width:3;paint-order:stroke}
-.obj.touched.usable .trim path{stroke:var(--paper)}
+.glint{display:none}.touched.usable .glint{display:inline}
 .obj .hit{fill:transparent}
 .obj.sel .hit{stroke:var(--orange);stroke-width:2.5;stroke-dasharray:6 4}
 .obj.look .hit{stroke:var(--red);stroke-width:3}

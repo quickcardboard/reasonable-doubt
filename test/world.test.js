@@ -1,42 +1,59 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { act, begin, items, replay, retell, verbs } from '../js/world.js';
-import { storm } from '../js/levels/storm.js';
+import { act, begin, replay, retell, verbs } from '../js/world.js';
+import { storms } from '../js/levels/storm.js';
 
-// Every distinct room reachable in the allowed actions, with one shortest route.
-let edge = new Map([[JSON.stringify(begin()), []]]);
-const rooms = new Map(edge);
-for (let i = 0; i < storm.actions; i++) {
-  const next = new Map();
-  for (const [key, moves] of edge) {
-    const w = JSON.parse(key);
-    for (const id of Object.keys(items)) for (const v of verbs(w, id).filter(v => !(v.cost > 1))) { // longer waits are just repeats
-      const k = JSON.stringify(act(w, `${id}.${v.id}`).world);
-      if (!rooms.has(k)) { rooms.set(k, [...moves, `${id}.${v.id}`]); next.set(k, rooms.get(k)); }
+// Every distinct room reachable in the allowed actions, with a shortest route.
+function explore(level) {
+  const first = JSON.stringify(begin(level));
+  const rooms = new Map([[first, []]]);
+  let edge = [first];
+  for (let i = 0; i < level.actions; i++) {
+    const next = [];
+    for (const key of edge) {
+      const w = JSON.parse(key);
+      for (const id of level.items) for (const v of verbs(level, w, id).filter(v => !(v.cost > 1))) { // longer waits are just repeats
+        const k = JSON.stringify(act(level, w, `${id}.${v.id}`).world);
+        if (!rooms.has(k)) { rooms.set(k, [...rooms.get(key), `${id}.${v.id}`]); next.push(k); }
+      }
     }
+    edge = next;
   }
-  edge = next;
+  return [...rooms].map(([k, moves]) => { const w = JSON.parse(k); return { w, moves, r: retell(level, w) }; });
 }
-const all = [...rooms].map(([k, moves]) => ({ w: JSON.parse(k), moves, r: retell(storm, JSON.parse(k)) }));
-const wins = all.filter(a => a.r.won);
-const play = (...m) => retell(storm, replay(m).world);
+const all = Object.fromEntries(storms.map(l => [l.id, explore(l)]));
+const wins = id => all[id].filter(a => a.r.won);
+const level = id => storms.find(l => l.id === id);
+const won = (id, ...m) => retell(level(id), replay(level(id), m).world).won;
+if (process.env.SHOW) for (const l of storms) console.log(l.id, wins(l.id).length, '/', all[l.id].length, wins(l.id).map(a => `\n   ${a.r.staged} ${a.moves.join(' ')}`).join(''));
 
-test('winnable, flawlessly, and rarely', () => {
-  assert.ok(wins.some(a => a.r.staged === 0));
-  assert.ok(wins.length / all.length < 0.03, `${wins.length} of ${all.length}`);
+for (const l of storms) test(`${l.id}: winnable flawlessly but rarely, and needs almost every action`, () => {
+  assert.ok(wins(l.id).some(a => a.r.staged === 0));
+  assert.ok(wins(l.id).length / all[l.id].length < 0.03, `${wins(l.id).length} of ${all[l.id].length}`);
+  assert.ok(wins(l.id).every(a => a.moves.length >= l.actions - 1));
+  assert.ok(all[l.id].every(a => a.r.steps.every(s => s.text && !/undefined|null|NaN/.test(s.text))));
+  assert.ok(all[l.id].every(a => a.r.won || a.r.breaker >= 0));
 });
-test('the storm is always what washes the award', () => assert.ok(wins.every(a => !a.w.trophy.curtain && a.w.rug.wet)));
 test('one long wait equals several short ones', () => {
-  for (const open of [[], ['window.open']])
-    assert.deepEqual(replay([...open, 'clock.wait2']).world, replay([...open, 'clock.wait', 'clock.wait']).world);
+  for (const l of storms) for (const n of [2, 3])
+    assert.deepEqual(replay(l, [n > 2 ? 'clock.wait3' : 'clock.wait2']).world, replay(l, Array(n).fill('clock.wait')).world);
 });
-test('order matters', () => {
-  const good = ['trophy.sill', 'clock.wait', 'clock.wait', 'window.open', 'rug.stamp'];
-  assert.ok(play(...good).won);
-  assert.ok(!play('window.open', 'trophy.sill', 'clock.wait', 'clock.wait', 'rug.stamp').won, 'window first');
-  assert.ok(!play('rug.stamp', 'trophy.sill', 'clock.wait', 'clock.wait', 'window.open').won, 'boots first');
+test('storm: everything must be in place before the window opens', () => {
+  assert.ok(won('storm', 'trophy.sill', 'clock.wait2', 'window.open', 'rug.stamp'));
+  assert.ok(!won('storm', 'window.open', 'trophy.sill', 'clock.wait2', 'rug.stamp'));
+  assert.ok(!won('storm', 'rug.stamp', 'trophy.sill', 'clock.wait2', 'window.open'));
 });
-test('every ending is reachable and every failure explains itself', () => {
-  assert.deepEqual([...new Set(all.map(a => a.r.verdict))].sort(), ['bram', 'caught', 'nobody', 'odette', 'staged']);
-  assert.ok(all.every(a => a.r.won || a.r.breaker >= 0));
+test('witness: the parrot leaves after the wait and before the thunder', () => {
+  assert.ok(won('witness', 'trophy.sill', 'clock.wait2', 'parrot.hall', 'window.open', 'parrot.back'));
+  assert.ok(!won('witness', 'parrot.hall', 'trophy.sill', 'clock.wait2', 'window.open', 'parrot.back'));
+  assert.ok(!won('witness', 'trophy.sill', 'clock.wait2', 'window.open', 'parrot.hall', 'parrot.back'));
+});
+test('oldnews: the prints must be made wet and left to dry', () => {
+  assert.ok(won('oldnews', 'trophy.sill', 'window.open', 'rug.stamp', 'window.close', 'clock.wait2'));
+  assert.ok(!won('oldnews', 'trophy.sill', 'window.open', 'rug.stamp', 'clock.wait2', 'window.close'));
+});
+test('dryroom: reopen to rinse, slam to silence, and only then relight', () => {
+  assert.ok(won('dryroom', 'window.close', 'window.open', 'window.slam', 'candle.light', 'clock.wait2', 'candle.snuff'));
+  assert.ok(!won('dryroom', 'window.slam', 'candle.light', 'clock.wait2', 'candle.snuff'));
+  assert.ok(!won('dryroom', 'window.close', 'window.open', 'window.close', 'candle.light', 'clock.wait2', 'candle.snuff'));
 });

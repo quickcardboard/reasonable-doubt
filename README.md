@@ -3,8 +3,8 @@
 A dark comedy puzzle game for phones, played backwards: you are paid to stage a
 crime scene and frame someone, then you watch a detective reason through it.
 
-This is a prototype set in one study: four jobs on the original rules, and one
-on a new core. It exists to answer one question: is watching the
+This is a prototype set in one study: four jobs on a new core, and four on the
+original rules. It exists to answer one question: is watching the
 detective work through your scene tense and funny?
 
 ## Play
@@ -14,7 +14,7 @@ detective work through your scene tense and funny?
 
 ## How it fits together
 
-- `js/world.js`: the new core, being tried out in one job. Items react to events
+- `js/world.js`: the new core, used by the stormy night jobs. Items react to events
   such as wind, rain and thunder, so they affect each other and order matters.
   The detective retells the evening and stops at the first thing that breaks it.
 - `js/engine.js`: the original core, used by the other jobs. Pure rules, no randomness. Every change to the
