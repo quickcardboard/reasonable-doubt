@@ -76,7 +76,7 @@ function drawRoom() {
     const touched = scene[id] !== o.options[0].id;
     // A changed item keeps a cream glint for as long as it can still be used.
     const usable = live && (level.world ? left() > 0 && verbs(level, world().world, id).length : o.options.length > 1);
-    // Lilac: only changes when something else happens.
+    // Stone grey: only changes when something else happens.
     const react = live && level.world && indirect(level, world().world, id);
     const cls = (touched ? 'touched ' : '') + (usable ? 'usable ' : '') + (react ? 'indirect ' : '') + (state.view === 'o:' + id && live ? 'sel' : now?.at.includes(id) ? 'look' : '');
     return `<g class="obj ${cls}" data-do="look ${id}" ${live ? 'tabindex="0" role="button"' : ''} aria-label="${o.name}${touched ? ', changed' : ''}">${draw(scene[id])}
@@ -192,7 +192,7 @@ function worldPanel() {
       }).join('') || '<p>You cannot change this directly right now.</p>'}</div>`;
   }
   return `<h2>${clock(w.clock.time)}${w.clock.time >= level.found ? '. The cocoa is here' : ''}</h2>
-    ${notes.length ? `<ul class="notes">${notes.map(n => `<li>${n}</li>`).join('')}</ul>` : `<p>${level.goal} Tap anything cream.${level.items.some(id => indirect(level, w, id)) ? ' Anything <b class="lilac">lilac</b> only changes when something else happens.' : ''}</p>`}
+    ${notes.length ? `<ul class="notes">${notes.map(n => `<li>${n}</li>`).join('')}</ul>` : `<p>${level.goal} Tap anything cream.${level.items.some(id => indirect(level, w, id)) ? ' Anything <b class="stone">grey</b> only changes when something else happens.' : ''}</p>`}
     <div class="row">${button('police', 'Call the police', 'go')}${button('undo', 'Undo', '', state.moves.length ? '' : 'disabled')}</div>
     <p class="key">${level.how}</p>
     <div class="row">${button('menu', 'All jobs', 'x')}${button('brief', 'Read the brief', 'x')}${same() ? '' : button('reset', 'Start over', 'x')}</div>`;

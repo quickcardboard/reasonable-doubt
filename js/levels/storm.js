@@ -36,8 +36,8 @@ export const storms = [
     without: ['parrot.hall', 'window.slam'],
     furniture: { phone: null, ashtray: null },
     secrets: [
-      { id: 'truth', title: 'The truth', hint: 'Have you considered honesty?', text: 'Crumb solves the crime, because you let her. Odette is led away, still humming. It is the only honest night’s work you have ever done, and it pays nothing.' },
-      { id: 'god', title: 'An act of God', hint: 'Metal, a windowsill, and patience.', text: 'Septimus was holding his award up to admire it, Crumb decides, when the heavens disagreed. Nobody is arrested. Odette pays half, and starts going to church.' },
+      { id: 'truth', title: 'The truth', hint: 'Hide nothing. Crumb can solve this one herself, if she knows what time it happened.', text: 'Crumb solves the crime, because you let her. Odette is led away, still humming. It is the only honest night’s work you have ever done, and it pays nothing.' },
+      { id: 'god', title: 'An act of God', hint: 'It is not wise to leave metal in an open window during a storm. Not for long, anyway.', text: 'Septimus was holding his award up to admire it, Crumb decides, when the heavens disagreed. Nobody is arrested. Odette pays half, and starts going to church.' },
     ],
     story(w, say, out) {
       if (w.trophy.struck) {

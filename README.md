@@ -27,7 +27,7 @@ detective work through your scene tense and funny?
   written down as its `aha`. If a new job has no new `aha`, it is not a new job.
 - `js/levels/pell.js`: the cast and every clue the study can hold.
 - `js/art.js`: the room, drawn as a linoprint. Teal is the room, cream is
-  evidence, marmalade is anything you tampered with, lilac is
+  evidence, marmalade is anything you tampered with, stone grey is
   evidence that only reacts to other things, and red is the detective.
 - `js/lino.js`: turns clean shapes into hand-cut ones: uneven edges, gouge marks.
 - `js/game.js`: the screens and controls.
