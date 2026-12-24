@@ -1,6 +1,7 @@
 import settings from './levels/index.js';
 import { budget, initial, investigate, rulesFor } from './engine.js';
-import { backdrop, crumb, idle, mark, objects, pin, portrait, tear, victim } from './art.js';
+import { clock, FOUND, items, looks, replay, retell, verbs } from './world.js';
+import { backdrop, crumb, hit, idle, objects, pin, portrait, tear, victim } from './art.js';
 
 const $ = id => document.getElementById(id);
 const cardX = i => 9 + i * 117;
@@ -8,7 +9,12 @@ const part = id => id === level.target ? 'Target' : id === level.client ? 'Clien
 const suspect = id => level.suspects.find(s => s.id === id);
 const levels = settings.flatMap(s => s.jobs);
 let level = levels[0];
-let state = { mode: 'menu', job: 0, scene: initial(level), view: null, step: 0 };
+// scene: chosen options, for jobs that use engine.js.
+// moves: everything done so far, for jobs that use world.js.
+const fresh = () => ({ scene: level.world ? {} : initial(level), moves: [], view: null, step: 0 });
+let state = { mode: 'menu', job: 0, ...fresh() };
+const world = () => replay(state.moves);
+const look = () => level.world ? looks(world().world) : state.scene;
 let result = null, timer = 0;
 // Which jobs this player has solved.
 let saved = { done: [] };
@@ -24,12 +30,14 @@ const keyRules = () => rules().filter(r => level.key.includes(r[0]));
 
 const actions = {
   menu: () => set({ mode: 'menu', view: null }),
-  job: n => { level = levels[+n]; set({ mode: 'brief', job: +n, scene: initial(level), view: null, step: 0 }); },
+  job: n => { level = levels[+n]; set({ mode: 'brief', job: +n, ...fresh() }); },
   start: () => set({ mode: 'stage', view: null }),
   brief: () => set({ mode: 'brief' }),
   rules: () => set({ view: 'rules' }),
   back: () => set({ view: null }),
-  reset: () => set({ mode: 'stage', scene: initial(level), view: null }),
+  reset: () => set({ mode: 'stage', ...fresh() }),
+  do: move => set({ moves: [...state.moves, move], view: null }),
+  undo: () => set({ mode: 'stage', moves: state.moves.slice(0, -1), view: null }),
   rework: () => set({ mode: 'stage', view: null }),
   police: () => set({ mode: 'probe', step: 0 }),
   next: () => set(state.step < result.steps.length - 1 ? { step: state.step + 1 } : { mode: 'verdict' }),
@@ -55,19 +63,20 @@ function drawRoom() {
   const steps = probing ? result.steps.slice(0, state.step + 1) : state.mode === 'verdict' ? result.steps : [];
   const now = probing ? steps.at(-1) : null;
   const cleared = steps.at(-1)?.cleared || [];
-  const live = state.mode === 'stage';
+  const live = state.mode === 'stage', scene = look();
   const thing = id => {
-    const { hit: [x, y, w, h], draw } = objects[id];
+    const { draw } = objects[id];
     const o = level.objects.find(o => o.id === id);
     // Things that are not part of this job are furniture.
-    if (!o) return idle[id] ? `<g class="idle">${draw(idle[id])}</g>` : '';
-    const touched = state.scene[id] !== o.options[0].id;
+    if (!o) return idle[id] && !level.absent?.includes(id) ? `<g class="idle">${draw(idle[id])}</g>` : '';
+    const [x, y, w, h] = hit(id, scene[id]);
+    const touched = scene[id] !== o.options[0].id;
     const cls = (touched ? 'touched ' : '') + (state.view === 'o:' + id && live ? 'sel' : now?.at.includes(id) ? 'look' : '');
-    return `<g class="obj ${cls}" data-do="look ${id}" ${live ? 'tabindex="0" role="button"' : ''} aria-label="${o.name}${touched ? ', changed' : ''}">${draw(state.scene[id])}
-      <rect class="hit" x="${x}" y="${y}" width="${w}" height="${h}" rx="6"/>${live && o.options.length > 1 ? mark(id) : ''}</g>`;
+    return `<g class="obj ${cls}" data-do="look ${id}" ${live ? 'tabindex="0" role="button"' : ''} aria-label="${o.name}${touched ? ', changed' : ''}">${draw(scene[id])}
+      <rect class="hit" x="${x}" y="${y}" width="${w}" height="${h}" rx="6"/></g>`;
   };
   const strings = steps.flatMap(s => s.at.flatMap(a => (s.clear ? [s.clear] : s.to).map(t => {
-    const [x, y] = pin(a, state.scene[a]), tx = cardX(level.suspects.findIndex(p => p.id === t)) + 54;
+    const [x, y] = pin(a, scene[a]), tx = cardX(level.suspects.findIndex(p => p.id === t)) + 54;
     return `<path class="string ${s === now ? '' : 'old'}" d="M${x} ${y}Q${(x + tx) / 2 + 12} ${(y + 93) / 2 + 16} ${tx} 93"/>`;
   }))).join('');
   $('room').setAttribute('viewBox', state.mode === 'menu' ? '0 236 360 204' : '0 0 360 440');
@@ -90,6 +99,8 @@ const meter = n => `<span class="meter" role="img" aria-label="Looks staged: ${n
 function ending() {
   const v = result.verdict;
   if (result.won) return [result.framed ? 'A frame-up, framed' : result.staged ? `${suspect(v).name} is arrested` : 'A flawless frame-up', level.win.replace('{fee}', money(result))];
+  if (v === 'caught') return ['You are arrested', 'You waited for the cocoa. There were biscuits, at least.'];
+  if (level.world && v === 'nobody') return ['Nobody is arrested', `Crumb’s story falls apart, so she stops telling it. ${level.victim} is ruled a marmalade accident.`];
   if (v === level.client) return ['Your client is arrested', same()
     ? 'You changed nothing and charged for it. Odette is led away, still humming.'
     : 'Every thread leads back to Odette. A blunder, or a conscience? Either way, there is no fee.'];
@@ -97,7 +108,7 @@ function ending() {
   if (v === 'staged') return ['“This room is a play.”', 'Crumb applauds slowly, then has the doors locked. She would like to meet the director.'];
   return [`${suspect(v).name} is arrested`, 'A lovely, convincing frame-up of entirely the wrong person. No fee.'];
 }
-const same = () => level.objects.every(o => state.scene[o.id] === o.options[0].id);
+const same = () => level.world ? !state.moves.length : level.objects.every(o => state.scene[o.id] === o.options[0].id);
 const money = r => '£' + (level.fee - (r.framed ? 0 : r.staged * 1000)).toLocaleString('en-GB');
 
 function panel() {
@@ -123,6 +134,7 @@ function panel() {
         `<li>${s.text}${s.stage ? ` <strong>Staged +${s.stage}</strong>` : ''}</li>`).join('')}</ol></details>`;
   }
 
+  if (level.world && !state.view?.startsWith('s:')) return worldPanel();
   const close = button('back', 'Close', 'x');
   if (state.view === 'rules') return `<div class="top"><h2>How Crumb thinks</h2>${close}</div>
     <p>Everything that can matter in this job:</p><ul>${rules().map(r => `<li>${level.key.includes(r[0]) ? `<strong>${r[1]}</strong>` : r[1]}</li>`).join('')}</ul>`;
@@ -144,17 +156,32 @@ function panel() {
     }).join('')}</div>`;
   }
   return `<h2>Frame ${suspect(level.target).full}</h2>
-    <p>Tap a <b class="plus">+</b> to change something, or a suspect for their file. Crumb cries foul at ${level.stagedLimit} signs of staging.</p>
+    <p>Tap anything cream to change it, or a suspect for their file. Crumb cries foul at ${level.stagedLimit} signs of staging.</p>
     <div class="row">${button('police', 'Call the police', 'go')}${button('rules', 'How Crumb thinks')}</div>
     <p class="key">${keyRules().map(r => r[1]).join(' ')}</p>
     <div class="row">${button('menu', 'All jobs', 'x')}${button('brief', 'Read the brief', 'x')}${same() ? '' : button('reset', 'Reset the room', 'x')}</div>`;
 }
 
+const left = () => level.world ? level.actions - state.moves.length : budget(level, state.scene).actions;
+function worldPanel() {
+  const { world: w, notes } = world();
+  if (state.view?.startsWith('o:')) {
+    const id = state.view.slice(2), can = verbs(w, id);
+    return `<div class="top"><h2>${items[id].name}</h2>${button('back', 'Close', 'x')}</div><p>${items[id].about}</p>
+      <div class="opts">${can.map(v => button(`do ${id}.${v.id}`, `<span>${v.label}</span><small>${left() ? '1 action' : 'No actions left'}</small>`, '', left() ? '' : 'disabled')).join('') || '<p>There is nothing more to do here.</p>'}</div>`;
+  }
+  return `<h2>${clock(w.clock.time)}${w.clock.time >= FOUND ? '. The cocoa is here' : ''}</h2>
+    ${notes.length ? `<ul class="notes">${notes.map(n => `<li>${n}</li>`).join('')}</ul>` : `<p>${level.goal} Tap anything cream.</p>`}
+    <div class="row">${button('police', 'Call the police', 'go')}${button('undo', 'Undo', '', state.moves.length ? '' : 'disabled')}</div>
+    <p class="key">${level.how}</p>
+    <div class="row">${button('menu', 'All jobs', 'x')}${button('brief', 'Read the brief', 'x')}${same() ? '' : button('reset', 'Start over', 'x')}</div>`;
+}
+
 function render() {
   clearTimeout(timer);
-  if (state.mode === 'probe' || state.mode === 'verdict') result = investigate(level, state.scene);
-  const b = budget(level, state.scene);
-  $('stats').innerHTML = state.mode === 'stage' ? `<span>${b.actions} action${b.actions === 1 ? '' : 's'}</span>${level.bag ? `<span>Bag: ${b.bag} free</span>` : ''}` : '';
+  if (state.mode === 'probe' || state.mode === 'verdict') result = level.world ? retell(level, world().world) : investigate(level, state.scene);
+  const n = left();
+  $('stats').innerHTML = state.mode === 'stage' ? `<span>${n} action${n === 1 ? '' : 's'}</span>${level.bag ? `<span>Bag: ${budget(level, state.scene).bag} free</span>` : ''}` : '';
   if (state.mode === 'verdict' && result.won) solved(level.id);
   drawRoom();
   $('panel').innerHTML = panel();
@@ -181,5 +208,5 @@ $('room').innerHTML = `<g>${backdrop}</g><g id="live"></g>`;
 // Survive a live reload of the hosted page; does nothing elsewhere.
 const hot = window.claude?.hot;
 hot?.snapshot?.(() => state);
-const boot = data => { if (data?.scene && levels[data.job]) { state = { ...state, ...data }; level = levels[state.job]; } render(); };
+const boot = data => { if (data?.scene && levels[data.job]) { level = levels[data.job]; state = { ...state, ...fresh(), ...data }; } render(); };
 hot?.ready ? hot.ready(boot) : boot(hot?.data);

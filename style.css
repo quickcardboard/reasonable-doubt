@@ -31,9 +31,10 @@ ul,ol{margin:8px 0;padding-left:20px}li{margin:5px 0}
 .meter i{width:14px;height:14px;border:2px solid var(--ink);border-radius:50%}
 .meter i.on{background:var(--red)}
 .meter+.row{margin-top:12px}summary{padding:12px 0;cursor:pointer}
+.opts+h2{margin-top:24px}
 .opts em{display:block;font-weight:500;font-style:normal}
+#panel .notes{margin:6px 0 10px;font-weight:700}.notes li{margin:1px 0}
 #panel .key{margin-top:12px;background:var(--ink);color:var(--paper);padding:10px 12px;border-radius:10px 3px 12px 4px;font-weight:500}
-.plus{display:inline-block;width:20px;height:20px;border:2px solid var(--ink);border-radius:50%;text-align:center;line-height:15px}
 .speech{display:flex;gap:12px;margin:8px 0 12px}.crumb{width:76px;height:84px;flex:none}#panel .say{margin:0}
 .say{font-size:18px;font-weight:700;min-height:76px}
 /* room */
@@ -43,7 +44,6 @@ ul,ol{margin:8px 0;padding-left:20px}li{margin:5px 0}
 .obj .hit{fill:transparent}
 .obj.sel .hit{stroke:var(--orange);stroke-width:2.5;stroke-dasharray:6 4}
 .obj.look .hit{stroke:var(--red);stroke-width:3}
-.mark circle{fill:currentColor;stroke:var(--ink);stroke-width:2}.mark path{stroke:var(--ink);stroke-width:2.4;stroke-linecap:round}
 .name{font:400 13.5px Limelight,Georgia,serif;fill:var(--paper)}
 .stamp{font:400 16px Limelight,Georgia,serif;fill:var(--ink)}
 .tag{font:500 12px Jost,sans-serif;fill:var(--paper)}

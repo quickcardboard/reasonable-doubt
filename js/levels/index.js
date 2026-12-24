@@ -1,4 +1,5 @@
 import { pell } from './pell.js';
+import { storm } from './storm.js';
 
 // A setting is one room and one cast, reused for several jobs. Jobs in a setting
 // never depend on each other: every brief stands alone, and `key` names the
@@ -52,5 +53,6 @@ const study = [
 ];
 
 export default [
-  { id: 'study', name: 'The Pell study', blurb: 'One room, one family, many regrettable evenings. Play these in any order.', jobs: study },
+  { id: 'storm', name: 'A stormy night', blurb: 'A first try at the new core. Things in this room affect each other, and the order you do them in matters.', jobs: [storm] },
+  { id: 'study', name: 'The Pell study', blurb: 'One room, one family, many regrettable evenings. These use the original rules. Play them in any order.', jobs: study },
 ];
