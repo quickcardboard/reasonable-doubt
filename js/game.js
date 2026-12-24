@@ -1,6 +1,6 @@
 import settings from './levels/index.js';
 import { budget, initial, investigate, rulesFor } from './engine.js';
-import { clock, FOUND, items, looks, replay, retell, verbs } from './world.js';
+import { clock, cost, FOUND, items, looks, replay, retell, verbs } from './world.js';
 import { backdrop, crumb, hit, idle, objects, pin, portrait, tear, victim } from './art.js';
 
 const $ = id => document.getElementById(id);
@@ -71,7 +71,9 @@ function drawRoom() {
     if (!o) return idle[id] && !level.absent?.includes(id) ? `<g class="idle">${draw(idle[id])}</g>` : '';
     const [x, y, w, h] = hit(id, scene[id]);
     const touched = scene[id] !== o.options[0].id;
-    const cls = (touched ? 'touched ' : '') + (state.view === 'o:' + id && live ? 'sel' : now?.at.includes(id) ? 'look' : '');
+    // A changed item keeps a cream edge for as long as it can still be used.
+    const usable = live && (level.world ? left() > 0 && verbs(world().world, id).length : o.options.length > 1);
+    const cls = (touched ? 'touched ' : '') + (usable ? 'usable ' : '') + (state.view === 'o:' + id && live ? 'sel' : now?.at.includes(id) ? 'look' : '');
     return `<g class="obj ${cls}" data-do="look ${id}" ${live ? 'tabindex="0" role="button"' : ''} aria-label="${o.name}${touched ? ', changed' : ''}">${draw(scene[id])}
       <rect class="hit" x="${x}" y="${y}" width="${w}" height="${h}" rx="6"/></g>`;
   };
@@ -162,13 +164,16 @@ function panel() {
     <div class="row">${button('menu', 'All jobs', 'x')}${button('brief', 'Read the brief', 'x')}${same() ? '' : button('reset', 'Reset the room', 'x')}</div>`;
 }
 
-const left = () => level.world ? level.actions - state.moves.length : budget(level, state.scene).actions;
+const left = () => level.world ? level.actions - state.moves.reduce((n, m) => n + cost(m), 0) : budget(level, state.scene).actions;
 function worldPanel() {
   const { world: w, notes } = world();
   if (state.view?.startsWith('o:')) {
     const id = state.view.slice(2), can = verbs(w, id);
     return `<div class="top"><h2>${items[id].name}</h2>${button('back', 'Close', 'x')}</div><p>${items[id].about}</p>
-      <div class="opts">${can.map(v => button(`do ${id}.${v.id}`, `<span>${v.label}</span><small>${left() ? '1 action' : 'No actions left'}</small>`, '', left() ? '' : 'disabled')).join('') || '<p>There is nothing more to do here.</p>'}</div>`;
+      <div class="opts">${can.map(v => {
+        const n = v.cost || 1, ok = n <= left();
+        return button(`do ${id}.${v.id}`, `<span>${typeof v.label === 'function' ? v.label(w) : v.label}</span><small>${ok ? `${n} action${n > 1 ? 's' : ''}` : 'Not enough actions'}</small>`, '', ok ? '' : 'disabled');
+      }).join('') || '<p>There is nothing more to do here.</p>'}</div>`;
   }
   return `<h2>${clock(w.clock.time)}${w.clock.time >= FOUND ? '. The cocoa is here' : ''}</h2>
     ${notes.length ? `<ul class="notes">${notes.map(n => `<li>${n}</li>`).join('')}</ul>` : `<p>${level.goal} Tap anything cream.</p>`}

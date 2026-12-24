@@ -10,7 +10,7 @@ for (let i = 0; i < storm.actions; i++) {
   const next = new Map();
   for (const [key, moves] of edge) {
     const w = JSON.parse(key);
-    for (const id of Object.keys(items)) for (const v of verbs(w, id)) {
+    for (const id of Object.keys(items)) for (const v of verbs(w, id).filter(v => !(v.cost > 1))) { // longer waits are just repeats
       const k = JSON.stringify(act(w, `${id}.${v.id}`).world);
       if (!rooms.has(k)) { rooms.set(k, [...moves, `${id}.${v.id}`]); next.set(k, rooms.get(k)); }
     }
@@ -26,6 +26,10 @@ test('winnable, flawlessly, and rarely', () => {
   assert.ok(wins.length / all.length < 0.03, `${wins.length} of ${all.length}`);
 });
 test('the storm is always what washes the award', () => assert.ok(wins.every(a => !a.w.trophy.curtain && a.w.rug.wet)));
+test('one long wait equals several short ones', () => {
+  for (const open of [[], ['window.open']])
+    assert.deepEqual(replay([...open, 'clock.wait2']).world, replay([...open, 'clock.wait', 'clock.wait']).world);
+});
 test('order matters', () => {
   const good = ['trophy.sill', 'clock.wait', 'clock.wait', 'window.open', 'rug.stamp'];
   assert.ok(play(...good).won);

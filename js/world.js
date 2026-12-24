@@ -13,12 +13,17 @@ const storm = ['gust', 'rain', 'thunder'];
 export const items = {
   clock: { name: 'Wall clock', start: { time: START }, about: 'The cocoa arrives at 9:30. Be gone by then.',
     look: s => 'n' + s.time,
-    verbs: [{ id: 'wait', label: 'Wait a quarter of an hour', do: (w, note, emit) => {
-      w.clock.time += 15;
-      note(`It is now ${clock(w.clock.time)}.`);
-      emit('time');
-      if (w.window.open) emit(...storm);
-    } }] },
+    verbs: [1, 2, 3].map(n => ({ id: n > 1 ? 'wait' + n : 'wait', cost: n,
+      label: w => `Wait until ${clock(w.clock.time + n * 15)}`,
+      when: w => w.clock.time + n * 15 <= FOUND,
+      do: (w, note, emit) => {
+        note(`It is now ${clock(w.clock.time + n * 15)}.`);
+        for (let i = 0; i < n; i++) {
+          w.clock.time += 15;
+          emit('time');
+          if (w.window.open) emit(...storm);
+        }
+      } })) },
   window: { name: 'Window', start: { open: false }, about: 'There is a proper storm out there: wind, rain and thunder.',
     look: s => s.open ? 'open' : 'shut',
     verbs: [
@@ -61,6 +66,8 @@ export const items = {
 
 export const verbs = (w, id) => w.clock.time >= FOUND ? [] : items[id].verbs.filter(v => !v.when || v.when(w));
 
+export const cost = move => { const [id, verb] = move.split('.'); return items[id].verbs.find(v => v.id === verb).cost || 1; };
+
 export function begin() {
   return structuredClone(Object.fromEntries(Object.entries(items).map(([id, i]) => [id, i.start])));
 }
@@ -72,7 +79,7 @@ export function act(world, move) {
   const note = t => notes.push(t);
   const emit = (...events) => events.forEach(e => Object.values(items).forEach(i => i.on?.[e]?.(w, note, emit)));
   verbs(w, id).find(v => v.id === verb).do(w, note, emit);
-  return { world: w, notes };
+  return { world: w, notes: [...new Set(notes)] };
 }
 
 // Play a list of moves from the start.
